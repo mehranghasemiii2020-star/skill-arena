@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -13,11 +13,11 @@ interface InvitationRpcRow {
   created_at: string;
 }
 
-export default function InviteLandingPage() {
+function InviteLandingContent() {
   const supabase = useMemo(() => createClient(), []);
   const params = useParams<{ token: string }>();
   const router = useRouter();
-  const rawToken = params.token;
+  const rawToken = params?.token;
 
   const cleanToken = useMemo(() => {
     if (!rawToken) return '';
@@ -88,5 +88,19 @@ export default function InviteLandingPage() {
         <span>در حال آماده‌سازی چالش دعوت‌شده...</span>
       )}
     </div>
+  );
+}
+
+export default function InviteLandingPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center p-6 text-slate-600 text-sm">
+          <span>در حال آماده‌سازی چالش دعوت‌شده...</span>
+        </div>
+      }
+    >
+      <InviteLandingContent />
+    </Suspense>
   );
 }
