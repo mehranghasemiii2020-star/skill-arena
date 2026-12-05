@@ -64,7 +64,7 @@ function InviteLandingContent() {
       const invite = rows[0] ?? null;
 
       if (error || !invite?.scenario_id) {
-        setErrorText('Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª Ù…Ø¹ØªØ¨Ø± Ù†ÛŒØ³Øª ÛŒØ§ Ù…Ù†Ù‚Ø¶ÛŒ Ø´Ø¯Ù‡ Ø§Ø³Øª.');
+        setErrorText('لینک دعوت معتبر نیست یا منقضی شده است.');
         return;
       }
 
@@ -85,7 +85,7 @@ function InviteLandingContent() {
           {errorText}
         </div>
       ) : (
-        <span>Ø¯Ø± Ø­Ø§Ù„ Ø¢Ù…Ø§Ø¯Ù‡â€ŒØ³Ø§Ø²ÛŒ Ú†Ø§Ù„Ø´ Ø¯Ø¹ÙˆØªâ€ŒØ´Ø¯Ù‡...</span>
+        <span>در حال آماده‌سازی چالش دعوت‌شده...</span>
       )}
     </div>
   );
@@ -96,7 +96,7 @@ export default function InviteLandingPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center p-6 text-slate-600 text-sm">
-          <span>Ø¯Ø± Ø­Ø§Ù„ Ø¢Ù…Ø§Ø¯Ù‡â€ŒØ³Ø§Ø²ÛŒ Ú†Ø§Ù„Ø´ Ø¯Ø¹ÙˆØªâ€ŒØ´Ø¯Ù‡...</span>
+          <span>در حال آماده‌سازی چالش دعوت‌شده...</span>
         </div>
       }
     >

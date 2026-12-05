@@ -70,7 +70,7 @@ export default function LeaderboardPage() {
       if (!active) return;
 
       if (error) {
-        setErrorMsg('Ø®Ø·Ø§ Ø¯Ø± Ø¯Ø±ÛŒØ§ÙØª Ú†Ø§Ù„Ø´â€ŒÙ‡Ø§: ' + error.message);
+        setErrorMsg('خطا در دریافت چالش‌ها: ' + error.message);
         setLoading(false);
         return;
       }
@@ -133,7 +133,7 @@ export default function LeaderboardPage() {
 
       if (critErr || attErr) {
         setErrorMsg(
-          'Ø®Ø·Ø§ Ø¯Ø± Ø¯Ø±ÛŒØ§ÙØª Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ù…Ù‚Ø§ÛŒØ³Ù‡: ' + (critErr?.message || attErr?.message || '')
+          'خطا در دریافت اطلاعات مقایسه: ' + (critErr?.message || attErr?.message || '')
         );
         setLoading(false);
         return;
@@ -186,7 +186,7 @@ export default function LeaderboardPage() {
   );
 
   const selectedScenarioTitle = useMemo(
-    () => scenarios.find((s) => s.id === selectedScenarioId)?.title || 'Ú†Ø§Ù„Ø´',
+    () => scenarios.find((s) => s.id === selectedScenarioId)?.title || 'چالش',
     [scenarios, selectedScenarioId]
   );
 
@@ -202,11 +202,11 @@ export default function LeaderboardPage() {
     };
 
     const headers = [
-      'Ø±ØªØ¨Ù‡',
-      'Ø´Ù†Ø§Ø³Ù‡ ØªÙ„Ø§Ø´',
-      'Ø´Ù†Ø§Ø³Ù‡ Ú©Ø§Ø±Ø¬Ùˆ',
-      ...criteria.map((c) => `${c.title} (Ø§Ø² ${c.max_score})`),
-      `Ù†Ù…Ø±Ù‡ Ú©Ù„ (Ø§Ø² ${maxTotalScore})`,
+      'رتبه',
+      'شناسه تلاش',
+      'شناسه کارجو',
+      ...criteria.map((c) => `${c.title} (از ${c.max_score})`),
+      `نمره کل (از ${maxTotalScore})`,
     ];
 
     const rows = attempts.map((att, idx) => [
@@ -233,7 +233,7 @@ export default function LeaderboardPage() {
   if (roleLoading || !isReviewer) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-600 text-sm">
-        Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ...
+        در حال بارگذاری...
       </div>
     );
   }
@@ -247,7 +247,7 @@ export default function LeaderboardPage() {
           className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" />
-          <span>Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯</span>
+          <span>بازگشت به داشبورد</span>
         </button>
 
         <LogoutButton />
@@ -259,9 +259,9 @@ export default function LeaderboardPage() {
             <Trophy className="w-5 h-5" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Ø¬Ø¯ÙˆÙ„ Ù…Ù‚Ø§ÛŒØ³Ù‡ Ùˆ Ø±ØªØ¨Ù‡â€ŒØ¨Ù†Ø¯ÛŒ Ú©Ø§Ø±Ø¬ÙˆÙ‡Ø§</h1>
+            <h1 className="text-2xl font-bold text-slate-900">جدول مقایسه و رتبه‌بندی کارجوها</h1>
             <p className="text-sm text-slate-500 mt-0.5">
-              Ù…Ù‚Ø§ÛŒØ³Ù‡ Ù†Ù…Ø±Ø§Øª Ù…Ø¹ÛŒØ§Ø±Ù‡Ø§ Ùˆ Ø®Ø±ÙˆØ¬ÛŒ Ú¯Ø²Ø§Ø±Ø´ Ø¨Ø±Ø§ÛŒ Ù‡Ø± Ú†Ø§Ù„Ø´
+              مقایسه نمرات معیارها و خروجی گزارش برای هر چالش
             </p>
           </div>
         </div>
@@ -286,7 +286,7 @@ export default function LeaderboardPage() {
             className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition disabled:opacity-50 cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            <span>Ø®Ø±ÙˆØ¬ÛŒ CSV</span>
+            <span>خروجی CSV</span>
           </button>
         </div>
       </div>
@@ -300,39 +300,39 @@ export default function LeaderboardPage() {
       <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <h2 className="font-bold text-slate-900 text-sm sm:text-base">
-            Ù†ØªØ§ÛŒØ¬ Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ: {selectedScenarioTitle}
+            نتایج ارزیابی: {selectedScenarioTitle}
           </h2>
-          <span className="text-xs text-slate-500">{attempts.length} Ú©Ø§Ø±Ø¬ÙˆÛŒ Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒâ€ŒØ´Ø¯Ù‡</span>
+          <span className="text-xs text-slate-500">{attempts.length} کارجوی ارزیابی‌شده</span>
         </div>
 
         {loading ? (
           <div className="p-10 text-center text-sm text-slate-500">
-            Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ Ø¬Ø¯ÙˆÙ„ Ù…Ù‚Ø§ÛŒØ³Ù‡...
+            در حال بارگذاری جدول مقایسه...
           </div>
         ) : attempts.length === 0 ? (
           <div className="p-10 text-center text-sm text-slate-500">
-            Ù‡Ù†ÙˆØ² Ù‡ÛŒÚ† Ù¾Ø§Ø³Ø® Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒâ€ŒØ´Ø¯Ù‡â€ŒØ§ÛŒ Ø¨Ø±Ø§ÛŒ Ø§ÛŒÙ† Ú†Ø§Ù„Ø´ Ø«Ø¨Øª Ù†Ø´Ø¯Ù‡ Ø§Ø³Øª.
+            هنوز هیچ پاسخ ارزیابی‌شده‌ای برای این چالش ثبت نشده است.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-right border-collapse text-sm">
               <thead>
                 <tr className="bg-slate-50 text-slate-600 border-b border-slate-200 text-xs">
-                  <th className="py-3.5 px-4 font-bold">Ø±ØªØ¨Ù‡</th>
-                  <th className="py-3.5 px-4 font-bold">Ø´Ù†Ø§Ø³Ù‡ Ú©Ø§Ø±Ø¬Ùˆ / ØªÙ„Ø§Ø´</th>
+                  <th className="py-3.5 px-4 font-bold">رتبه</th>
+                  <th className="py-3.5 px-4 font-bold">شناسه کارجو / تلاش</th>
                   {criteria.map((c) => (
                     <th key={c.id} className="py-3.5 px-4 font-bold">
                       {c.title}{' '}
-                      <span className="text-slate-400 font-normal">(Ø§Ø² {c.max_score})</span>
+                      <span className="text-slate-400 font-normal">(از {c.max_score})</span>
                     </th>
                   ))}
                   <th className="py-3.5 px-4 font-bold">
-                    Ù†Ù…Ø±Ù‡ Ú©Ù„{' '}
+                    نمره کل{' '}
                     {maxTotalScore > 0 && (
-                      <span className="text-slate-400 font-normal">(Ø§Ø² {maxTotalScore})</span>
+                      <span className="text-slate-400 font-normal">(از {maxTotalScore})</span>
                     )}
                   </th>
-                  <th className="py-3.5 px-4 font-bold">Ø¹Ù…Ù„ÛŒØ§Øª</th>
+                  <th className="py-3.5 px-4 font-bold">عملیات</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -341,10 +341,10 @@ export default function LeaderboardPage() {
                     <td className="py-3.5 px-4 font-extrabold text-indigo-700">#{index + 1}</td>
                     <td className="py-3.5 px-4">
                       <div className="font-semibold text-slate-900 text-xs">
-                        Ú©Ø§Ø±Ø¬Ùˆ: {att.candidate_id.slice(0, 8)}...
+                        کارجو: {att.candidate_id.slice(0, 8)}...
                       </div>
                       <div className="text-[11px] text-slate-400">
-                        ØªÙ„Ø§Ø´: {att.id.slice(0, 8)}...
+                        تلاش: {att.id.slice(0, 8)}...
                       </div>
                     </td>
                     {criteria.map((c) => (
@@ -363,7 +363,7 @@ export default function LeaderboardPage() {
                         onClick={() => router.push(`/review/${att.id}`)}
                         className="text-xs font-semibold text-indigo-600 hover:text-indigo-800 cursor-pointer"
                       >
-                        Ù…Ø´Ø§Ù‡Ø¯Ù‡ / ÙˆÛŒØ±Ø§ÛŒØ´ Ø¯Ø§ÙˆØ±ÛŒ
+                        مشاهده / ویرایش داوری
                       </button>
                     </td>
                   </tr>

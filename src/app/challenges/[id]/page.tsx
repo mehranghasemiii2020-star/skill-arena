@@ -346,7 +346,7 @@ function ChallengeDetailContent() {
         if (used >= limit) {
           setFeedback({
             type: 'err',
-            text: `Ø³Ù‡Ù…ÛŒÙ‡ Ù…Ø§Ù‡Ø§Ù†Ù‡ Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ Ø§ÛŒÙ† Ø³Ø§Ø²Ù…Ø§Ù† (${used} Ø§Ø² ${limit}) ØªÚ©Ù…ÛŒÙ„ Ø´Ø¯Ù‡ Ø§Ø³Øª. Ø¨Ø±Ø§ÛŒ Ø´Ø±ÙˆØ¹ Ø§ÛŒÙ† Ú†Ø§Ù„Ø´ Ù†ÛŒØ§Ø² Ø¨Ù‡ Ø§Ø±ØªÙ‚Ø§ÛŒ Ù¾Ù„Ù† Ø§Ø´ØªØ±Ø§Ú©ÛŒ Ø³Ø§Ø²Ù…Ø§Ù† Ø§Ø³Øª.`,
+            text: `سهمیه ماهانه ارزیابی این سازمان (${used} از ${limit}) تکمیل شده است. برای شروع این چالش نیاز به ارتقای پلن اشتراکی سازمان است.`,
           });
           setStarting(false);
           return;
@@ -378,7 +378,7 @@ function ChallengeDetailContent() {
 
       if (error || !createdAttempt) {
         throw new Error(
-          error?.message || 'Ø§Ù…Ú©Ø§Ù† Ø´Ø±ÙˆØ¹ Ú†Ø§Ù„Ø´ ÙˆØ¬ÙˆØ¯ Ù†Ø¯Ø§Ø±Ø¯ (Ù…Ù…Ú©Ù† Ø§Ø³Øª Ø³Ù‡Ù…ÛŒÙ‡ Ø³Ø§Ø²Ù…Ø§Ù† ØªÚ©Ù…ÛŒÙ„ Ø´Ø¯Ù‡ Ø¨Ø§Ø´Ø¯).'
+          error?.message || 'امکان شروع چالش وجود ندارد (ممکن است سهمیه سازمان تکمیل شده باشد).'
         );
       }
 
@@ -395,10 +395,10 @@ function ChallengeDetailContent() {
       setAttempt(createdAttempt as AttemptItem);
       setFeedback({
         type: 'ok',
-        text: `ØªÙ„Ø§Ø´ Ø¬Ø¯ÛŒØ¯ Ø´Ø±ÙˆØ¹ Ø´Ø¯. Ù…Ù‡Ù„Øª Ø§Ù†Ø¬Ø§Ù… Ø´Ù…Ø§ ${durationMin} Ø¯Ù‚ÛŒÙ‚Ù‡ Ø§Ø³Øª.`,
+        text: `تلاش جدید شروع شد. مهلت انجام شما ${durationMin} دقیقه است.`,
       });
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Ø®Ø·Ø§ Ø¯Ø± Ø´Ø±ÙˆØ¹ Ú†Ø§Ù„Ø´';
+      const msg = err instanceof Error ? err.message : 'خطا در شروع چالش';
       setFeedback({ type: 'err', text: msg });
     } finally {
       setStarting(false);
@@ -410,7 +410,7 @@ function ChallengeDetailContent() {
     if (!attempt || !userId) return;
 
     if (!submissionNotes.trim()) {
-      setFeedback({ type: 'err', text: 'Ù„Ø·ÙØ§Ù‹ Ù…ØªÙ† Ú¯Ø²Ø§Ø±Ø´ ÛŒØ§ Ø±Ø§Ù‡â€ŒØ­Ù„ Ø®ÙˆØ¯ Ø±Ø§ ÙˆØ§Ø±Ø¯ Ú©Ù†ÛŒØ¯.' });
+      setFeedback({ type: 'err', text: 'لطفاً متن گزارش یا راه‌حل خود را وارد کنید.' });
       return;
     }
 
@@ -422,7 +422,7 @@ function ChallengeDetailContent() {
     ) {
       setFeedback({
         type: 'err',
-        text: 'Ø¨Ø±Ø§ÛŒ Ø§Ø±Ø³Ø§Ù„ Ø§ÛŒÙ† Ú†Ø§Ù„Ø´ØŒ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ Ù†Ù…ÙˆÙ†Ù‡ Ú©Ø§Ø± ÛŒØ§ ÙˆØ§Ø±Ø¯ Ú©Ø±Ø¯Ù† Ù„ÛŒÙ†Ú© Ø¢Ù† Ø§Ù„Ø²Ø§Ù…ÛŒ Ø§Ø³Øª.',
+        text: 'برای ارسال این چالش، بارگذاری نمونه کار یا وارد کردن لینک آن الزامی است.',
       });
       return;
     }
@@ -460,7 +460,7 @@ function ChallengeDetailContent() {
     if (error || !updated) {
       setFeedback({
         type: 'err',
-        text: 'Ø®Ø·Ø§ Ø¯Ø± Ø«Ø¨Øª Ù¾Ø§Ø³Ø®: ' + (error?.message || 'Ù†Ø§Ù…Ø´Ø®Øµ'),
+        text: 'خطا در ثبت پاسخ: ' + (error?.message || 'نامشخص'),
       });
       return;
     }
@@ -468,14 +468,14 @@ function ChallengeDetailContent() {
     setAttempt(updated as AttemptItem);
     setFeedback({
       type: 'ok',
-      text: 'Ù¾Ø§Ø³Ø® Ø´Ù…Ø§ Ø¨Ø§ Ù…ÙˆÙÙ‚ÛŒØª Ø§Ø±Ø³Ø§Ù„ Ø´Ø¯ Ùˆ Ø¯Ø± Ø§Ù†ØªØ¸Ø§Ø± Ø¯Ø§ÙˆØ±ÛŒ Ù‚Ø±Ø§Ø± Ú¯Ø±ÙØª.',
+      text: 'پاسخ شما با موفقیت ارسال شد و در انتظار داوری قرار گرفت.',
     });
   };
 
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-600 text-sm">
-        Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ Ø¬Ø²Ø¦ÛŒØ§Øª Ú†Ø§Ù„Ø´...
+        در حال بارگذاری جزئیات چالش...
       </div>
     );
   }
@@ -483,7 +483,7 @@ function ChallengeDetailContent() {
   if (!scenario) {
     return (
       <div className="max-w-3xl mx-auto p-6 text-center text-slate-600 text-sm">
-        Ú†Ø§Ù„Ø´ Ù…ÙˆØ±Ø¯ Ù†Ø¸Ø± ÛŒØ§ÙØª Ù†Ø´Ø¯.
+        چالش مورد نظر یافت نشد.
       </div>
     );
   }
@@ -499,7 +499,7 @@ function ChallengeDetailContent() {
           className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" />
-          <span>Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ù„ÛŒØ³Øª Ú†Ø§Ù„Ø´â€ŒÙ‡Ø§</span>
+          <span>بازگشت به لیست چالش‌ها</span>
         </button>
 
         <LogoutButton />
@@ -509,25 +509,25 @@ function ChallengeDetailContent() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
-              {scenario.category || 'Ø¹Ù…ÙˆÙ…ÛŒ'}
+              {scenario.category || 'عمومی'}
             </span>
             {scenario.difficulty && (
               <span className="text-xs font-medium px-3 py-1 rounded-full bg-slate-100 text-slate-700">
-                Ø³Ø·Ø­: {scenario.difficulty}
+                سطح: {scenario.difficulty}
               </span>
             )}
           </div>
 
           <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
             <Clock className="w-3.5 h-3.5" />
-            <span>Ù…Ù‡Ù„Øª: {scenario.duration_minutes ?? 60} Ø¯Ù‚ÛŒÙ‚Ù‡</span>
+            <span>مهلت: {scenario.duration_minutes ?? 60} دقیقه</span>
           </span>
         </div>
 
         <h1 className="text-2xl font-bold text-slate-900">{scenario.title}</h1>
 
         <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 whitespace-pre-line text-sm leading-7 text-slate-700">
-          {scenario.problem_statement || 'Ø´Ø±Ø­ Ù…Ø³Ø¦Ù„Ù‡ Ø«Ø¨Øª Ù†Ø´Ø¯Ù‡ Ø§Ø³Øª.'}
+          {scenario.problem_statement || 'شرح مسئله ثبت نشده است.'}
         </div>
 
         {scenario.dataset_url && (
@@ -538,7 +538,7 @@ function ChallengeDetailContent() {
             className="inline-flex items-center gap-2 text-sm font-semibold text-indigo-600 hover:underline"
           >
             <Link2 className="w-4 h-4" />
-            <span>Ø¯Ø§Ù†Ù„ÙˆØ¯ Ø¯ÛŒØªØ§Ø³Øª ÛŒØ§ Ù…Ø´Ø§Ù‡Ø¯Ù‡ ÙØ§ÛŒÙ„ Ø¶Ù…ÛŒÙ…Ù‡</span>
+            <span>دانلود دیتاست یا مشاهده فایل ضمیمه</span>
           </a>
         )}
       </section>
@@ -558,9 +558,9 @@ function ChallengeDetailContent() {
       {!attempt && (
         <section className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <h2 className="text-lg font-bold text-slate-900">Ø¢Ù…Ø§Ø¯Ù‡ Ø´Ø±ÙˆØ¹ Ù‡Ø³ØªÛŒØ¯ØŸ</h2>
+            <h2 className="text-lg font-bold text-slate-900">آماده شروع هستید؟</h2>
             <p className="text-sm text-slate-500">
-              Ø¨Ø§ Ø²Ø¯Ù† Ø¯Ú©Ù…Ù‡ Ø´Ø±ÙˆØ¹ØŒ ØªØ§ÛŒÙ…Ø± ØªÙ„Ø§Ø´ Ø´Ù…Ø§ ÙØ¹Ø§Ù„ Ù…ÛŒâ€ŒØ´ÙˆØ¯ Ùˆ Ù¾Ø³ Ø§Ø² Ø§ØªÙ…Ø§Ù… Ù…ÛŒâ€ŒØªÙˆØ§Ù†ÛŒØ¯ Ú¯Ø²Ø§Ø±Ø´ Ø±Ø§ Ø§Ø±Ø³Ø§Ù„ Ú©Ù†ÛŒØ¯.
+              با زدن دکمه شروع، تایمر تلاش شما فعال می‌شود و پس از اتمام می‌توانید گزارش را ارسال کنید.
             </p>
           </div>
 
@@ -571,7 +571,7 @@ function ChallengeDetailContent() {
             className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition disabled:opacity-50 cursor-pointer"
           >
             <Play className="w-4 h-4" />
-            <span>{starting ? 'Ø¯Ø± Ø­Ø§Ù„ Ø´Ø±ÙˆØ¹...' : 'Ø´Ø±ÙˆØ¹ Ú†Ø§Ù„Ø´'}</span>
+            <span>{starting ? 'در حال شروع...' : 'شروع چالش'}</span>
           </button>
         </section>
       )}
@@ -582,15 +582,15 @@ function ChallengeDetailContent() {
           className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4"
         >
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-slate-900">Ø§Ø±Ø³Ø§Ù„ Ú¯Ø²Ø§Ø±Ø´ Ùˆ Ø±Ø§Ù‡â€ŒØ­Ù„</h2>
+            <h2 className="text-lg font-bold text-slate-900">ارسال گزارش و راه‌حل</h2>
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-              Ø¯Ø± Ø­Ø§Ù„ Ø§Ù†Ø¬Ø§Ù…
+              در حال انجام
             </span>
           </div>
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Ø´Ø±Ø­ Ø±Ø§Ù‡â€ŒØ­Ù„ØŒ ØªØ­Ù„ÛŒÙ„ Ùˆ Ù…Ø±Ø§Ø­Ù„ Ø§Ù†Ø¬Ø§Ù… Ú©Ø§Ø± *
+              شرح راه‌حل، تحلیل و مراحل انجام کار *
             </label>
             <textarea
               rows={6}
@@ -598,14 +598,14 @@ function ChallengeDetailContent() {
               value={submissionNotes}
               onPaste={handlePasteCapture}
               onChange={(e) => setSubmissionNotes(e.target.value)}
-              placeholder="Ú¯Ø²Ø§Ø±Ø´ Ù†Ù‡Ø§ÛŒÛŒØŒ ØªØµÙ…ÛŒÙ…â€ŒÙ‡Ø§ Ùˆ Ø®Ø±ÙˆØ¬ÛŒ Ú©Ø§Ø± Ø®ÙˆØ¯ Ø±Ø§ Ø¨Ù†ÙˆÛŒØ³ÛŒØ¯..."
+              placeholder="گزارش نهایی، تصمیم‌ها و خروجی کار خود را بنویسید..."
               className="w-full p-3.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
 
           <div>
             <label className="block text-sm font-medium text-slate-700 mb-1">
-              Ù„ÛŒÙ†Ú© Ù¾Ø±ÙˆÚ˜Ù‡ / Ù…Ø®Ø²Ù† / Ø¯Ø§Ú©ÛŒÙˆÙ…Ù†Øª (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)
+              لینک پروژه / مخزن / داکیومنت (اختیاری)
             </label>
             <input
               type="url"
@@ -638,7 +638,7 @@ function ChallengeDetailContent() {
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition disabled:opacity-50 cursor-pointer"
           >
             <Send className="w-4 h-4" />
-            <span>{submitting ? 'Ø¯Ø± Ø­Ø§Ù„ Ø§Ø±Ø³Ø§Ù„...' : 'Ø§Ø±Ø³Ø§Ù„ Ù†Ù‡Ø§ÛŒÛŒ Ù¾Ø§Ø³Ø®'}</span>
+            <span>{submitting ? 'در حال ارسال...' : 'ارسال نهایی پاسخ'}</span>
           </button>
         </form>
       )}
@@ -648,21 +648,21 @@ function ChallengeDetailContent() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-5 h-5 text-emerald-600" />
-              <h2 className="text-lg font-bold text-slate-900">ÙˆØ¶Ø¹ÛŒØª Ø§Ø±Ø³Ø§Ù„ Ùˆ Ú©Ø§Ø±Ù†Ø§Ù…Ù‡</h2>
+              <h2 className="text-lg font-bold text-slate-900">وضعیت ارسال و کارنامه</h2>
             </div>
 
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-800">
-              ÙˆØ¶Ø¹ÛŒØª: {attempt.status === 'evaluated' ? 'Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒâ€ŒØ´Ø¯Ù‡' : 'Ø§Ø±Ø³Ø§Ù„â€ŒØ´Ø¯Ù‡ (Ø¯Ø± Ø§Ù†ØªØ¸Ø§Ø± Ø¯Ø§ÙˆØ±ÛŒ)'}
+              وضعیت: {attempt.status === 'evaluated' ? 'ارزیابی‌شده' : 'ارسال‌شده (در انتظار داوری)'}
             </span>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
               <FileText className="w-4 h-4 text-indigo-600" />
-              <span>Ú¯Ø²Ø§Ø±Ø´ Ø«Ø¨Øªâ€ŒØ´Ø¯Ù‡ Ø´Ù…Ø§</span>
+              <span>گزارش ثبت‌شده شما</span>
             </div>
             <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 whitespace-pre-line text-sm leading-7 text-slate-700">
-              {attempt.submission_notes || 'Ù…ØªÙ†ÛŒ Ø«Ø¨Øª Ù†Ø´Ø¯Ù‡ Ø§Ø³Øª.'}
+              {attempt.submission_notes || 'متنی ثبت نشده است.'}
             </div>
             {attempt.submission_url && (
               <a
@@ -672,7 +672,7 @@ function ChallengeDetailContent() {
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 hover:underline"
               >
                 <Link2 className="w-3.5 h-3.5" />
-                <span>Ù„ÛŒÙ†Ú© Ø¶Ù…ÛŒÙ…Ù‡â€ŒØ´Ø¯Ù‡</span>
+                <span>لینک ضمیمه‌شده</span>
               </a>
             )}
           </div>
@@ -688,10 +688,10 @@ function ChallengeDetailContent() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Award className="w-5 h-5 text-amber-500" />
-                  <h3 className="text-base font-bold text-slate-900">Ù†ØªÛŒØ¬Ù‡ Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ</h3>
+                  <h3 className="text-base font-bold text-slate-900">نتیجه ارزیابی</h3>
                 </div>
                 <div className="text-sm font-extrabold px-4 py-1.5 rounded-xl bg-indigo-50 text-indigo-700">
-                  Ù†Ù…Ø±Ù‡ Ú©Ù„: {attempt.total_score ?? 0}
+                  نمره کل: {attempt.total_score ?? 0}
                   {maxTotalScore > 0 && ` / ${maxTotalScore}`}
                 </div>
               </div>
@@ -714,7 +714,7 @@ function ChallengeDetailContent() {
 
               {evaluation?.overall_feedback && (
                 <div className="p-4 rounded-xl bg-amber-50/60 border border-amber-200 space-y-1">
-                  <div className="text-xs font-bold text-amber-900">Ø¨Ø§Ø²Ø®ÙˆØ±Ø¯ Ø¯Ø§ÙˆØ±</div>
+                  <div className="text-xs font-bold text-amber-900">بازخورد داور</div>
                   <p className="text-sm text-slate-800 leading-6 whitespace-pre-line">
                     {evaluation.overall_feedback}
                   </p>
@@ -733,7 +733,7 @@ export default function ChallengeDetailPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center text-slate-600 text-sm">
-          Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ Ú†Ø§Ù„Ø´...
+          در حال بارگذاری چالش...
         </div>
       }
     >

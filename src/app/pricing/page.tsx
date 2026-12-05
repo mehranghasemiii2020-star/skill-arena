@@ -28,43 +28,43 @@ interface OrganizationQuota {
 const PLANS: PricingPlan[] = [
   {
     id: 'starter',
-    name: 'Ø´Ø±ÙˆØ¹ (Starter)',
-    priceLabel: 'Û³Û¹Û°,Û°Û°Û° ØªÙˆÙ…Ø§Ù†',
-    subLabel: 'Ù…Ø§Ù‡Ø§Ù†Ù‡ â€” Ù…Ù†Ø§Ø³Ø¨ ØªÛŒÙ…â€ŒÙ‡Ø§ÛŒ Ú©ÙˆÚ†Ú© Ùˆ Ø§Ø³ØªØ®Ø¯Ø§Ù… Ù…Ù‚Ø·Ø¹ÛŒ',
+    name: 'شروع (Starter)',
+    priceLabel: '۳۹۰,۰۰۰ تومان',
+    subLabel: 'ماهانه — مناسب تیم‌های کوچک و استخدام مقطعی',
     features: [
-      'Û±Ûµ Ø¯Ø¹ÙˆØª / Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ Ù…Ø§Ù‡Ø§Ù†Ù‡',
-      'Ø­Ø¯Ø§Ú©Ø«Ø± Ûµ Ø³Ù†Ø§Ø±ÛŒÙˆ ÙØ¹Ø§Ù„',
-      'ØªØ§ Û² Ø¯Ø§ÙˆØ± / Ø§Ø±Ø²ÛŒØ§Ø¨',
-      'Ø§Ù…Ú©Ø§Ù† Ø®Ø±ÛŒØ¯ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡ (ÛµÛ°,Û°Û°Û° ØªÙˆÙ…Ø§Ù† / ØªÙˆÚ©Ù†)',
+      '۱۵ دعوت / ارزیابی ماهانه',
+      'حداکثر ۵ سناریو فعال',
+      'تا ۲ داور / ارزیاب',
+      'امکان خرید توکن اضافه (۵۰,۰۰۰ تومان / توکن)',
     ],
-    ctaLabel: 'Ø§Ù†ØªØ®Ø§Ø¨ Ù¾Ù„Ù† Ø´Ø±ÙˆØ¹',
+    ctaLabel: 'انتخاب پلن شروع',
   },
   {
     id: 'growth',
-    name: 'Ø±Ø´Ø¯ (Growth)',
-    priceLabel: 'Û¹Û¹Û°,Û°Û°Û° ØªÙˆÙ…Ø§Ù†',
-    subLabel: 'Ù…Ø§Ù‡Ø§Ù†Ù‡ â€” Ù…Ù†Ø§Ø³Ø¨ Ø´Ø±Ú©Øªâ€ŒÙ‡Ø§ÛŒ ÙØ¹Ø§Ù„ Ùˆ ØªÛŒÙ…â€ŒÙ‡Ø§ÛŒ Ø¯Ø± Ø­Ø§Ù„ Ø±Ø´Ø¯',
+    name: 'رشد (Growth)',
+    priceLabel: '۹۹۰,۰۰۰ تومان',
+    subLabel: 'ماهانه — مناسب شرکت‌های فعال و تیم‌های در حال رشد',
     highlighted: true,
     features: [
-      'Û¶Û° Ø¯Ø¹ÙˆØª / Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ Ù…Ø§Ù‡Ø§Ù†Ù‡',
-      'Ø­Ø¯Ø§Ú©Ø«Ø± Û²Û° Ø³Ù†Ø§Ø±ÛŒÙˆ ÙØ¹Ø§Ù„',
-      'ØªØ§ Û¸ Ø¯Ø§ÙˆØ± / Ø§Ø±Ø²ÛŒØ§Ø¨',
-      'Ù†Ù…Ø§ÛŒØ´ Ù„ÙˆÚ¯Ùˆ Ùˆ Ù†Ø§Ù… Ø´Ø±Ú©Øª + Ù…Ù‚Ø§ÛŒØ³Ù‡ Ú©Ø§Ø±Ø¬ÙˆÙ‡Ø§ Ùˆ Ø®Ø±ÙˆØ¬ÛŒ Ú¯Ø²Ø§Ø±Ø´',
+      '۶۰ دعوت / ارزیابی ماهانه',
+      'حداکثر ۲۰ سناریو فعال',
+      'تا ۸ داور / ارزیاب',
+      'نمایش لوگو و نام شرکت + مقایسه کارجوها و خروجی گزارش',
     ],
-    ctaLabel: 'Ø§Ù†ØªØ®Ø§Ø¨ Ù¾Ù„Ù† Ø±Ø´Ø¯',
+    ctaLabel: 'انتخاب پلن رشد',
   },
   {
     id: 'enterprise',
-    name: 'Ø³Ø§Ø²Ù…Ø§Ù†ÛŒ (Enterprise)',
-    priceLabel: 'ØªÙˆØ§ÙÙ‚ÛŒ',
-    subLabel: 'Ø³ÙØ§Ø±Ø´ÛŒ â€” Ù…Ù†Ø§Ø³Ø¨ Ø³Ø§Ø²Ù…Ø§Ù†â€ŒÙ‡Ø§ Ùˆ Ø­Ø¬Ù… Ø¨Ø§Ù„Ø§ÛŒ Ø§Ø³ØªØ®Ø¯Ø§Ù…',
+    name: 'سازمانی (Enterprise)',
+    priceLabel: 'توافقی',
+    subLabel: 'سفارشی — مناسب سازمان‌ها و حجم بالای استخدام',
     features: [
-      'Ø³Ù‡Ù…ÛŒÙ‡ Ø¯Ø¹ÙˆØª Ùˆ Ø³Ù†Ø§Ø±ÛŒÙˆ Ø³ÙØ§Ø±Ø´ÛŒ ÛŒØ§ Ù†Ø§Ù…Ø­Ø¯ÙˆØ¯',
-      'ØªØ¹Ø¯Ø§Ø¯ Ø¯Ø§ÙˆØ± Ù†Ø§Ù…Ø­Ø¯ÙˆØ¯',
-      'ØªÙ†Ø¸ÛŒÙ…Ø§Øª Ø§Ø®ØªØµØ§ØµÛŒ Ùˆ Ø¨Ø±Ù†Ø¯ÛŒÙ†Ú¯ Ú©Ø§Ù…Ù„',
-      'Ú¯Ø²Ø§Ø±Ø´ Ù¾ÛŒØ´Ø±ÙØªÙ‡ Ùˆ Ù¾Ø´ØªÛŒØ¨Ø§Ù†ÛŒ Ø§Ø®ØªØµØ§ØµÛŒ',
+      'سهمیه دعوت و سناریو سفارشی یا نامحدود',
+      'تعداد داور نامحدود',
+      'تنظیمات اختصاصی و برندینگ کامل',
+      'گزارش پیشرفته و پشتیبانی اختصاصی',
     ],
-    ctaLabel: 'Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ù…Ø´Ø§ÙˆØ±Ù‡ Ø³Ø§Ø²Ù…Ø§Ù†ÛŒ',
+    ctaLabel: 'درخواست مشاوره سازمانی',
   },
 ];
 
@@ -108,7 +108,7 @@ export default function PricingPage() {
       if (!active) return;
 
       if (error) {
-        console.error('Ø®Ø·Ø§ Ø¯Ø± Ø¯Ø±ÛŒØ§ÙØª Ø³Ù‡Ù…ÛŒÙ‡ Ø³Ø§Ø²Ù…Ø§Ù†:', error.message);
+        console.error('خطا در دریافت سهمیه سازمان:', error.message);
         setOrgQuota(null);
         setLoadingQuota(false);
         return;
@@ -150,7 +150,7 @@ export default function PricingPage() {
 
     if (plan.id === 'enterprise') {
       setStatusMessage(
-        'Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ù¾Ù„Ù† Ø³Ø§Ø²Ù…Ø§Ù†ÛŒ Ø«Ø¨Øª Ø´Ø¯. Ø¨Ø±Ø§ÛŒ ØªÙ†Ø¸ÛŒÙ… Ø³Ù‡Ù…ÛŒÙ‡ Ø³ÙØ§Ø±Ø´ÛŒ Ø§Ø² Ø¨Ø®Ø´ Ù¾Ø´ØªÛŒØ¨Ø§Ù†ÛŒ ÛŒØ§ Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯ Ø§Ù‚Ø¯Ø§Ù… Ú©Ù†ÛŒØ¯.'
+        'درخواست پلن سازمانی ثبت شد. برای تنظیم سهمیه سفارشی از بخش پشتیبانی یا داشبورد اقدام کنید.'
       );
       return;
     }
@@ -168,7 +168,7 @@ export default function PricingPage() {
       }
 
       setStatusMessage(
-        `Ù¾Ù„Ù† Â«${plan.name}Â» (${plan.priceLabel}) Ø§Ù†ØªØ®Ø§Ø¨ Ø´Ø¯. Ø¯Ø± Ù…Ø±Ø­Ù„Ù‡ Ø¨Ø¹Ø¯ Ø¨Ù‡ Ø¯Ø±Ú¯Ø§Ù‡ Ù¾Ø±Ø¯Ø§Ø®Øª Ù…ØªØµÙ„ Ù…ÛŒâ€ŒØ´ÙˆØ¯.`
+        `پلن «${plan.name}» (${plan.priceLabel}) انتخاب شد. در مرحله بعد به درگاه پرداخت متصل می‌شود.`
       );
     } finally {
       setSubmittingPlan(null);
@@ -191,10 +191,10 @@ export default function PricingPage() {
       }
 
       setStatusMessage(
-        `Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø®Ø±ÛŒØ¯ ${tokenCount.toLocaleString('fa-IR')} ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡ Ø¨Ù‡ Ù…Ø¨Ù„Øº ${totalToman.toLocaleString('fa-IR')} ØªÙˆÙ…Ø§Ù† Ø¢Ù…Ø§Ø¯Ù‡ Ø§Ø±Ø³Ø§Ù„ Ø¨Ù‡ Ø¯Ø±Ú¯Ø§Ù‡ Ø§Ø³Øª.`
+        `درخواست خرید ${tokenCount.toLocaleString('fa-IR')} توکن اضافه به مبلغ ${totalToman.toLocaleString('fa-IR')} تومان آماده ارسال به درگاه است.`
       );
     } catch {
-      setErrorMessage('Ø®Ø·Ø§ÛŒÛŒ Ø¯Ø± Ø«Ø¨Øª Ø¯Ø±Ø®ÙˆØ§Ø³Øª Ø®Ø±ÛŒØ¯ ØªÙˆÚ©Ù† Ø±Ø® Ø¯Ø§Ø¯.');
+      setErrorMessage('خطایی در ثبت درخواست خرید توکن رخ داد.');
     } finally {
       setBuyingTokens(false);
     }
@@ -203,14 +203,14 @@ export default function PricingPage() {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <div className="max-w-6xl mx-auto px-6 py-10 space-y-10">
-        {/* Ù‡Ø¯Ø± ØµÙØ­Ù‡ */}
+        {/* هدر صفحه */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">
-              ØªØ¹Ø±ÙÙ‡â€ŒÙ‡Ø§ Ùˆ Ø´Ø§Ø±Ú˜ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡
+              تعرفه‌ها و شارژ توکن اضافه
             </h1>
             <p className="text-sm text-slate-500 mt-1">
-              Ù¾Ù„Ù† Ù…Ø§Ù‡Ø§Ù†Ù‡ Ù…Ù†Ø§Ø³Ø¨ ØªÛŒÙ… Ø®ÙˆØ¯ Ø±Ø§ Ø§Ù†ØªØ®Ø§Ø¨ Ú©Ù†ÛŒØ¯ ÛŒØ§ Ø¯Ø± ØµÙˆØ±Øª Ø§ØªÙ…Ø§Ù… Ø³Ù‡Ù…ÛŒÙ‡ ÙˆØ³Ø· Ù…Ø§Ù‡ØŒ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡ Ø¨Ø®Ø±ÛŒØ¯
+              پلن ماهانه مناسب تیم خود را انتخاب کنید یا در صورت اتمام سهمیه وسط ماه، توکن اضافه بخرید
             </p>
           </div>
 
@@ -219,49 +219,49 @@ export default function PricingPage() {
             onClick={() => router.push('/dashboard')}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition cursor-pointer"
           >
-            <span>Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯</span>
+            <span>بازگشت به داشبورد</span>
             <ArrowLeft className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Ø¨Ø§Ú©Ø³ ÙˆØ¶Ø¹ÛŒØª Ø³Ù‡Ù…ÛŒÙ‡ Ùˆ ØªÙˆÚ©Ù† Ø³Ø§Ø²Ù…Ø§Ù† */}
+        {/* باکس وضعیت سهمیه و توکن سازمان */}
         {!loadingQuota && orgQuota && (
           <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
               <div className="flex items-center gap-2">
                 <Gauge className="w-4 h-4 text-indigo-600" />
                 <span className="text-sm font-bold text-slate-900">
-                  ÙˆØ¶Ø¹ÛŒØª Ø³Ù‡Ù…ÛŒÙ‡ {orgQuota.name ? `Â«${orgQuota.name}Â»` : 'Ø³Ø§Ø²Ù…Ø§Ù†'}
+                  وضعیت سهمیه {orgQuota.name ? `«${orgQuota.name}»` : 'سازمان'}
                 </span>
               </div>
               <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
-                Ù¾Ù„Ù† ÙØ¹Ù„ÛŒ: {orgQuota.plan_slug || 'starter'}
+                پلن فعلی: {orgQuota.plan_slug || 'starter'}
               </span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
               <div className="rounded-xl bg-slate-50 p-3.5 border border-slate-200/70">
-                <span className="block text-xs text-slate-500">Ø³Ù‡Ù…ÛŒÙ‡ Ù…Ø§Ù‡Ø§Ù†Ù‡ (Ù…ØµØ±Ùâ€ŒØ´Ø¯Ù‡ / Ú©Ù„)</span>
+                <span className="block text-xs text-slate-500">سهمیه ماهانه (مصرف‌شده / کل)</span>
                 <span className="text-base font-extrabold text-slate-900 mt-1 block">
-                  {orgQuota.used_monthly_invitations.toLocaleString('fa-IR')} Ø§Ø²{' '}
-                  {orgQuota.monthly_invitation_quota.toLocaleString('fa-IR')} Ø¯Ø¹ÙˆØª
+                  {orgQuota.used_monthly_invitations.toLocaleString('fa-IR')} از{' '}
+                  {orgQuota.monthly_invitation_quota.toLocaleString('fa-IR')} دعوت
                 </span>
               </div>
 
               <div className="rounded-xl bg-amber-50/60 p-3.5 border border-amber-200/80">
                 <span className="block text-xs text-amber-800 flex items-center gap-1">
                   <Coins className="w-3.5 h-3.5" />
-                  <span>Ù…ÙˆØ¬ÙˆØ¯ÛŒ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡</span>
+                  <span>موجودی توکن اضافه</span>
                 </span>
                 <span className="text-base font-extrabold text-amber-900 mt-1 block">
-                  {orgQuota.extra_tokens_balance.toLocaleString('fa-IR')} ØªÙˆÚ©Ù†
+                  {orgQuota.extra_tokens_balance.toLocaleString('fa-IR')} توکن
                 </span>
               </div>
 
               <div className="rounded-xl bg-emerald-50/60 p-3.5 border border-emerald-200/80">
-                <span className="block text-xs text-emerald-800">Ú©Ù„ Ø¯Ø¹ÙˆØª Ù‚Ø§Ø¨Ù„ Ø§Ø±Ø³Ø§Ù„</span>
+                <span className="block text-xs text-emerald-800">کل دعوت قابل ارسال</span>
                 <span className="text-base font-extrabold text-emerald-900 mt-1 block">
-                  {totalAvailableInvitations.toLocaleString('fa-IR')} Ø¯Ø¹ÙˆØª
+                  {totalAvailableInvitations.toLocaleString('fa-IR')} دعوت
                 </span>
               </div>
             </div>
@@ -280,7 +280,7 @@ export default function PricingPage() {
           </div>
         )}
 
-        {/* Ú©Ø§Ø±Øªâ€ŒÙ‡Ø§ÛŒ Ù¾Ù„Ù†â€ŒÙ‡Ø§ÛŒ Ù…Ø§Ù‡Ø§Ù†Ù‡ */}
+        {/* کارت‌های پلن‌های ماهانه */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {PLANS.map((plan) => (
             <div
@@ -297,7 +297,7 @@ export default function PricingPage() {
                   {plan.highlighted && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-700">
                       <Sparkles className="w-3.5 h-3.5" />
-                      <span>Ù¾ÛŒØ´Ù†Ù‡Ø§Ø¯ÛŒ</span>
+                      <span>پیشنهادی</span>
                     </span>
                   )}
                 </div>
@@ -329,26 +329,26 @@ export default function PricingPage() {
                     : 'bg-slate-900 hover:bg-slate-800 text-white'
                 }`}
               >
-                {submittingPlan === plan.id ? 'Ø¯Ø± Ø­Ø§Ù„ Ù¾Ø±Ø¯Ø§Ø²Ø´...' : plan.ctaLabel}
+                {submittingPlan === plan.id ? 'در حال پردازش...' : plan.ctaLabel}
               </button>
             </div>
           ))}
         </div>
 
-        {/* Ø¨Ø®Ø´ Ø®Ø±ÛŒØ¯ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡ ÙˆØ³Ø· Ù…Ø§Ù‡ */}
+        {/* بخش خرید توکن اضافه وسط ماه */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 space-y-3 bg-white rounded-2xl border border-slate-200 p-6">
             <div className="inline-flex items-center gap-2 text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full">
               <Building2 className="w-3.5 h-3.5" />
-              <span>Ø´Ø§Ø±Ú˜ ÙÙˆØ±ÛŒ Ù…ÛŒØ§Ù†â€ŒØ¯ÙˆØ±Ù‡</span>
+              <span>شارژ فوری میان‌دوره</span>
             </div>
             <h3 className="text-lg font-extrabold text-slate-900">
-              Ø³Ù‡Ù…ÛŒÙ‡ Ù…Ø§Ù‡Ø§Ù†Ù‡â€ŒØªØ§Ù† ØªÙ…Ø§Ù… Ø´Ø¯ØŸ
+              سهمیه ماهانه‌تان تمام شد؟
             </h3>
             <p className="text-sm text-slate-600 leading-7">
-              Ø§Ú¯Ø± ÙˆØ³Ø· Ù…Ø§Ù‡ Ù†ÛŒØ§Ø² Ø¨Ù‡ Ø¯Ø¹ÙˆØª Ú©Ø§Ø±Ø¬ÙˆÙ‡Ø§ÛŒ Ø¨ÛŒØ´ØªØ±ÛŒ Ø¯Ø§Ø´ØªÛŒØ¯ØŒ Ø¨Ø¯ÙˆÙ† ØªØºÛŒÛŒØ± Ù¾Ù„Ù† Ù…ÛŒâ€ŒØªÙˆØ§Ù†ÛŒØ¯ Ø¨Ù‡ ØªØ¹Ø¯Ø§Ø¯
-              Ø¯Ù„Ø®ÙˆØ§Ù‡ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡ Ø¨Ø®Ø±ÛŒØ¯. Ù‡Ø²ÛŒÙ†Ù‡ Ù‡Ø± ØªÙˆÚ©Ù† <strong>ÛµÛ°,Û°Û°Û° ØªÙˆÙ…Ø§Ù†</strong> Ø§Ø³Øª Ùˆ Ø¨Ù„Ø§ÙØ§ØµÙ„Ù‡
-              Ù¾Ø³ Ø§Ø² Ù¾Ø±Ø¯Ø§Ø®Øª Ø¨Ù‡ Ù…ÙˆØ¬ÙˆØ¯ÛŒ Ø¯Ø¹ÙˆØªâ€ŒÙ‡Ø§ÛŒ Ø³Ø§Ø²Ù…Ø§Ù† Ø§Ø¶Ø§ÙÙ‡ Ù…ÛŒâ€ŒØ´ÙˆØ¯.
+              اگر وسط ماه نیاز به دعوت کارجوهای بیشتری داشتید، بدون تغییر پلن می‌توانید به تعداد
+              دلخواه توکن اضافه بخرید. هزینه هر توکن <strong>۵۰,۰۰۰ تومان</strong> است و بلافاصله
+              پس از پرداخت به موجودی دعوت‌های سازمان اضافه می‌شود.
             </p>
           </div>
 

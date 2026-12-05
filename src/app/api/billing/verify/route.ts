@@ -37,7 +37,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(`${origin}/pricing?payment=success`);
   }
 
-  // Ø§ÛŒÙ†Ø¬Ø§ Ø¯Ø± Ø¯Ø±Ú¯Ø§Ù‡ ÙˆØ§Ù‚Ø¹ÛŒ Ø¨Ø§ÛŒØ¯ Ø§Ø³ØªØ¹Ù„Ø§Ù…/verify Ø¯Ø±Ú¯Ø§Ù‡ Ø¨Ø§ order.amount_toman Ø§Ù†Ø¬Ø§Ù… Ø´ÙˆØ¯
+  // اینجا در درگاه واقعی باید استعلام/verify درگاه با order.amount_toman انجام شود
   const isVerified = gatewayStatus === 'OK';
 
   if (!isVerified) {

@@ -99,7 +99,7 @@ function AuthContent() {
         });
 
         if (error || !data.user) {
-          throw new Error(error?.message || 'Ø§ÛŒÙ…ÛŒÙ„ ÛŒØ§ Ø±Ù…Ø² Ø¹Ø¨ÙˆØ± Ù†Ø§Ø¯Ø±Ø³Øª Ø§Ø³Øª.');
+          throw new Error(error?.message || 'ایمیل یا رمز عبور نادرست است.');
         }
 
         await redirectAfterLogin(data.user.id);
@@ -135,13 +135,13 @@ function AuthContent() {
           await redirectAfterLogin(data.user.id);
         } else {
           setInfoMsg(
-            'Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ Ø³Ø§Ø®ØªÙ‡ Ø´Ø¯. Ø¯Ø± ØµÙˆØ±Øª Ù†ÛŒØ§Ø² Ø¨Ù‡ ØªØ§ÛŒÛŒØ¯ Ø§ÛŒÙ…ÛŒÙ„ØŒ ØµÙ†Ø¯ÙˆÙ‚ ÙˆØ±ÙˆØ¯ÛŒ Ø®ÙˆØ¯ Ø±Ø§ Ø¨Ø±Ø±Ø³ÛŒ Ú©Ù†ÛŒØ¯ Ùˆ Ø³Ù¾Ø³ ÙˆØ§Ø±Ø¯ Ø´ÙˆÛŒØ¯.'
+            'حساب کاربری ساخته شد. در صورت نیاز به تایید ایمیل، صندوق ورودی خود را بررسی کنید و سپس وارد شوید.'
           );
           setMode('login');
         }
       }
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Ø®Ø·Ø§ÛŒ Ù†Ø§Ù…Ø´Ø®Øµ Ø¯Ø± Ø§Ø­Ø±Ø§Ø² Ù‡ÙˆÛŒØª';
+      const msg = err instanceof Error ? err.message : 'خطای نامشخص در احراز هویت';
       setErrorMsg(msg);
     } finally {
       setSubmitting(false);
@@ -160,18 +160,18 @@ function AuthContent() {
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 cursor-pointer"
           >
             <ArrowRight className="w-4 h-4" />
-            <span>ØµÙØ­Ù‡ Ù…Ø¹Ø±ÙÛŒ</span>
+            <span>صفحه معرفی</span>
           </button>
         </div>
 
         <div className="space-y-1">
           <h1 className="text-2xl font-extrabold text-slate-900">
-            {mode === 'login' ? 'ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ' : 'Ø§ÛŒØ¬Ø§Ø¯ Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ Ø¬Ø¯ÛŒØ¯'}
+            {mode === 'login' ? 'ورود به حساب کاربری' : 'ایجاد حساب کاربری جدید'}
           </h1>
           <p className="text-xs text-slate-500">
             {safeNextPath
-              ? 'Ù¾Ø³ Ø§Ø² ÙˆØ±ÙˆØ¯ØŒ Ù…Ø³ØªÙ‚ÛŒÙ…Ø§Ù‹ Ø¨Ù‡ Ù…Ø³ÛŒØ± Ø¯Ø±Ø®ÙˆØ§Ø³ØªÛŒ Ù‡Ø¯Ø§ÛŒØª Ù…ÛŒâ€ŒØ´ÙˆÛŒØ¯.'
-              : 'Ø¨Ø±Ø§ÛŒ Ø¯Ø³ØªØ±Ø³ÛŒ Ø¨Ù‡ Ú†Ø§Ù„Ø´â€ŒÙ‡Ø§ ÛŒØ§ Ù¾Ù†Ù„ Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ Ø´Ø±Ú©Øª ÙˆØ§Ø±Ø¯ Ø´ÙˆÛŒØ¯.'}
+              ? 'پس از ورود، مستقیماً به مسیر درخواستی هدایت می‌شوید.'
+              : 'برای دسترسی به چالش‌ها یا پنل ارزیابی شرکت وارد شوید.'}
           </p>
         </div>
 
@@ -188,7 +188,7 @@ function AuthContent() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            ÙˆØ±ÙˆØ¯
+            ورود
           </button>
           <button
             type="button"
@@ -202,13 +202,13 @@ function AuthContent() {
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Ø«Ø¨Øªâ€ŒÙ†Ø§Ù…
+            ثبت‌نام
           </button>
         </div>
 
         {mode === 'signup' && (
           <div className="space-y-2">
-            <label className="block text-xs font-semibold text-slate-700">Ù†ÙˆØ¹ Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ</label>
+            <label className="block text-xs font-semibold text-slate-700">نوع حساب کاربری</label>
             <div className="grid grid-cols-2 gap-2.5">
               <button
                 type="button"
@@ -221,8 +221,8 @@ function AuthContent() {
               >
                 <UserCheck className="w-4 h-4 text-indigo-600 shrink-0" />
                 <div>
-                  <div className="text-xs font-bold">Ú©Ø§Ø±Ø¬Ùˆ</div>
-                  <div className="text-[11px] text-slate-500">Ø§Ù†Ø¬Ø§Ù… Ú†Ø§Ù„Ø´</div>
+                  <div className="text-xs font-bold">کارجو</div>
+                  <div className="text-[11px] text-slate-500">انجام چالش</div>
                 </div>
               </button>
 
@@ -237,8 +237,8 @@ function AuthContent() {
               >
                 <Building2 className="w-4 h-4 text-indigo-600 shrink-0" />
                 <div>
-                  <div className="text-xs font-bold">Ø´Ø±Ú©Øª / Ø¯Ø§ÙˆØ±</div>
-                  <div className="text-[11px] text-slate-500">Ø³Ø§Ø®Øª Ùˆ Ø¯Ø§ÙˆØ±ÛŒ</div>
+                  <div className="text-xs font-bold">شرکت / داور</div>
+                  <div className="text-[11px] text-slate-500">ساخت و داوری</div>
                 </div>
               </button>
             </div>
@@ -247,7 +247,7 @@ function AuthContent() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Ø§ÛŒÙ…ÛŒÙ„</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">ایمیل</label>
             <div className="relative">
               <Mail className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
               <input
@@ -262,7 +262,7 @@ function AuthContent() {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">Ø±Ù…Ø² Ø¹Ø¨ÙˆØ±</label>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">رمز عبور</label>
             <div className="relative">
               <KeyRound className="w-4 h-4 text-slate-400 absolute right-3.5 top-3" />
               <input
@@ -271,7 +271,7 @@ function AuthContent() {
                 minLength={6}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Ø­Ø¯Ø§Ù‚Ù„ Û¶ Ú©Ø§Ø±Ø§Ú©ØªØ±"
+                placeholder="حداقل ۶ کاراکتر"
                 className="w-full pr-10 pl-3.5 py-2.5 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
@@ -295,10 +295,10 @@ function AuthContent() {
             className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition disabled:opacity-50 cursor-pointer"
           >
             {submitting
-              ? 'Ø¯Ø± Ø­Ø§Ù„ Ù¾Ø±Ø¯Ø§Ø²Ø´...'
+              ? 'در حال پردازش...'
               : mode === 'login'
-                ? 'ÙˆØ±ÙˆØ¯ Ø¨Ù‡ Ø­Ø³Ø§Ø¨'
-                : 'Ø³Ø§Ø®Øª Ø­Ø³Ø§Ø¨ Ú©Ø§Ø±Ø¨Ø±ÛŒ'}
+                ? 'ورود به حساب'
+                : 'ساخت حساب کاربری'}
           </button>
         </form>
       </div>
@@ -311,7 +311,7 @@ export default function AuthPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center text-slate-600 text-sm">
-          Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ ØµÙØ­Ù‡ ÙˆØ±ÙˆØ¯...
+          در حال بارگذاری صفحه ورود...
         </div>
       }
     >

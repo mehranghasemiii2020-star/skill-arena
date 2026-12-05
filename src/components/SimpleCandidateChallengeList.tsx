@@ -59,7 +59,7 @@ export function SimpleCandidateChallengeList({
   if (visibleItems.length === 0) {
     return (
       <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
-        Ø¯Ø± Ø­Ø§Ù„ Ø­Ø§Ø¶Ø± Ú†Ø§Ù„Ø´ ÙØ¹Ø§Ù„ÛŒ Ø¯Ø± Ù„ÛŒØ³Øª Ø´Ù…Ø§ ÙˆØ¬ÙˆØ¯ Ù†Ø¯Ø§Ø±Ø¯.
+        در حال حاضر چالش فعالی در لیست شما وجود ندارد.
       </div>
     );
   }
@@ -74,10 +74,10 @@ export function SimpleCandidateChallengeList({
           <div className="space-y-1">
             <h3 className="text-sm font-bold text-slate-900">{item.title}</h3>
             <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
-              {item.organization_name && <span>Ø´Ø±Ú©Øª: {item.organization_name}</span>}
+              {item.organization_name && <span>شرکت: {item.organization_name}</span>}
               {item.expires_at && (
                 <span>
-                  Ù…Ù‡Ù„Øª: {new Date(item.expires_at).toLocaleDateString('fa-IR')}
+                  مهلت: {new Date(item.expires_at).toLocaleDateString('fa-IR')}
                 </span>
               )}
             </div>
@@ -89,7 +89,7 @@ export function SimpleCandidateChallengeList({
               onClick={() => onOpenChallenge(item)}
               className="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 transition"
             >
-              Ø´Ø±ÙˆØ¹
+              شروع
             </button>
 
             <button
@@ -99,7 +99,7 @@ export function SimpleCandidateChallengeList({
               className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-slate-200 text-slate-600 text-xs hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition disabled:opacity-50"
             >
               <Trash2 className="w-3.5 h-3.5" />
-              <span>Ø­Ø°Ù</span>
+              <span>حذف</span>
             </button>
           </div>
         </div>

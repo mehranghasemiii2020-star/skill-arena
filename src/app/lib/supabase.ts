@@ -6,7 +6,7 @@ export function createClient() {
 
   if (!url || !anonKey) {
     throw new Error(
-      'Ú©Ù„ÛŒØ¯Ù‡Ø§ÛŒ NEXT_PUBLIC_SUPABASE_URL Ùˆ NEXT_PUBLIC_SUPABASE_ANON_KEY Ø¯Ø± ÙØ§ÛŒÙ„ .env.local ØªÙ†Ø¸ÛŒÙ… Ù†Ø´Ø¯Ù‡â€ŒØ§Ù†Ø¯.'
+      'کلیدهای NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_ANON_KEY در فایل .env.local تنظیم نشده‌اند.'
     );
   }
 

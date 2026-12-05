@@ -18,14 +18,14 @@ export interface OrganizationQuota {
 }
 
 const PLAN_LABELS: Record<PlanTier, string> = {
-  free: 'Ø±Ø§ÛŒÚ¯Ø§Ù† (Free)',
-  starter: 'Ø§Ø³ØªØ§Ø±ØªØ§Ù¾ (Starter)',
-  pro: 'Ø­Ø±ÙÙ‡â€ŒØ§ÛŒ (Pro)',
-  enterprise: 'Ø³Ø§Ø²Ù…Ø§Ù†ÛŒ (Enterprise)',
+  free: 'رایگان (Free)',
+  starter: 'استارتاپ (Starter)',
+  pro: 'حرفه‌ای (Pro)',
+  enterprise: 'سازمانی (Enterprise)',
 };
 
 export function getPlanLabel(tier: PlanTier): string {
-  return PLAN_LABELS[tier] || 'Ø±Ø§ÛŒÚ¯Ø§Ù† (Free)';
+  return PLAN_LABELS[tier] || 'رایگان (Free)';
 }
 
 export function useOrganizationQuota(organizationId: string | null): OrganizationQuota {

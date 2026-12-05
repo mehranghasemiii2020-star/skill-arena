@@ -200,13 +200,13 @@ function ReviewContent() {
       if (attUpdErr) throw attUpdErr;
 
       setAttempt(updatedAttempt as AttemptRecord);
-      setMessage({ type: 'ok', text: 'Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ Ùˆ Ù†Ù…Ø±Ù‡â€ŒØ¯Ù‡ÛŒ Ø¨Ø§ Ù…ÙˆÙÙ‚ÛŒØª Ø«Ø¨Øª Ø´Ø¯.' });
+      setMessage({ type: 'ok', text: 'ارزیابی و نمره‌دهی با موفقیت ثبت شد.' });
     } catch (err: unknown) {
       const supabaseErr = err as { message?: string };
       const msg =
         err instanceof Error
           ? err.message
-          : supabaseErr?.message || 'Ø®Ø·Ø§ÛŒ Ù†Ø§Ù…Ø´Ø®Øµ Ø¯Ø± Ø«Ø¨Øª Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ';
+          : supabaseErr?.message || 'خطای نامشخص در ثبت ارزیابی';
       setMessage({ type: 'err', text: msg });
     } finally {
       setSaving(false);
@@ -216,7 +216,7 @@ function ReviewContent() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-600">
-        Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ...
+        در حال بارگذاری اطلاعات ارزیابی...
       </div>
     );
   }
@@ -224,7 +224,7 @@ function ReviewContent() {
   if (!attempt) {
     return (
       <div className="max-w-3xl mx-auto p-6 text-center text-slate-600">
-        ØªÙ„Ø§Ø´ Ù…ÙˆØ±Ø¯ Ù†Ø¸Ø± ÛŒØ§ÙØª Ù†Ø´Ø¯.
+        تلاش مورد نظر یافت نشد.
       </div>
     );
   }
@@ -236,31 +236,31 @@ function ReviewContent() {
         className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900"
       >
         <ArrowRight className="w-4 h-4" />
-        <span>Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯</span>
+        <span>بازگشت به داشبورد</span>
       </button>
 
       <section className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
-              {scenario?.category || 'Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ'}
+              {scenario?.category || 'ارزیابی'}
             </span>
             <h1 className="text-xl font-bold text-slate-900 mt-2">
-              {scenario?.title || 'Ø¨Ø±Ø±Ø³ÛŒ Ù¾Ø§Ø³Ø® Ú†Ø§Ù„Ø´'}
+              {scenario?.title || 'بررسی پاسخ چالش'}
             </h1>
           </div>
           <span className="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 text-slate-800">
-            ÙˆØ¶Ø¹ÛŒØª: {attempt.status}
+            وضعیت: {attempt.status}
           </span>
         </div>
 
         <div className="space-y-3 pt-2 border-t border-slate-100">
           <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
             <FileText className="w-4 h-4 text-indigo-600" />
-            <span>Ú¯Ø²Ø§Ø±Ø´ Ø§Ø±Ø³Ø§Ù„â€ŒØ´Ø¯Ù‡ ØªÙˆØ³Ø· Ú©Ø§Ø±Ø¬Ùˆ</span>
+            <span>گزارش ارسال‌شده توسط کارجو</span>
           </div>
           <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 whitespace-pre-line text-sm leading-7 text-slate-700">
-            {attempt.submission_notes || 'Ù…ØªÙ† Ú¯Ø²Ø§Ø±Ø´ÛŒ Ø«Ø¨Øª Ù†Ø´Ø¯Ù‡ Ø§Ø³Øª.'}
+            {attempt.submission_notes || 'متن گزارشی ثبت نشده است.'}
           </div>
 
           {attempt.submission_url && (
@@ -271,7 +271,7 @@ function ReviewContent() {
               className="inline-flex items-center gap-2 text-sm text-indigo-600 hover:underline"
             >
               <Link2 className="w-4 h-4" />
-              <span>Ù…Ø´Ø§Ù‡Ø¯Ù‡ Ù„ÛŒÙ†Ú© Ø±Ø§Ù‡â€ŒØ­Ù„ Ú©Ø§Ø±Ø¬Ùˆ</span>
+              <span>مشاهده لینک راه‌حل کارجو</span>
             </a>
           )}
         </div>
@@ -282,9 +282,9 @@ function ReviewContent() {
         className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5"
       >
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold text-slate-900">Ù†Ù…Ø±Ù‡â€ŒØ¯Ù‡ÛŒ Ø¨Ø± Ø§Ø³Ø§Ø³ Ù…Ø¹ÛŒØ§Ø±Ù‡Ø§</h2>
+          <h2 className="text-lg font-bold text-slate-900">نمره‌دهی بر اساس معیارها</h2>
           <div className="text-sm font-bold px-4 py-1.5 rounded-xl bg-indigo-50 text-indigo-700">
-            Ø¬Ù…Ø¹ Ø§Ù…ØªÛŒØ§Ø²: {totalScore}
+            جمع امتیاز: {totalScore}
           </div>
         </div>
 
@@ -321,13 +321,13 @@ function ReviewContent() {
 
         <div>
           <label className="block text-sm font-medium text-slate-700 mb-1">
-            Ø¬Ù…Ø¹â€ŒØ¨Ù†Ø¯ÛŒ Ùˆ Ø¨Ø§Ø²Ø®ÙˆØ±Ø¯ Ù†Ù‡Ø§ÛŒÛŒ Ø¯Ø§ÙˆØ±
+            جمع‌بندی و بازخورد نهایی داور
           </label>
           <textarea
             rows={4}
             value={overallFeedback}
             onChange={(e) => setOverallFeedback(e.target.value)}
-            placeholder="Ù†Ù‚Ø§Ø· Ù‚ÙˆØªØŒ Ù…ÙˆØ§Ø±Ø¯ Ù‚Ø§Ø¨Ù„ Ø¨Ù‡Ø¨ÙˆØ¯ Ùˆ Ø¬Ù…Ø¹â€ŒØ¨Ù†Ø¯ÛŒ Ù†Ù‡Ø§ÛŒÛŒ Ø±Ø§ Ø¨Ù†ÙˆÛŒØ³ÛŒØ¯..."
+            placeholder="نقاط قوت، موارد قابل بهبود و جمع‌بندی نهایی را بنویسید..."
             className="w-full p-3.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
@@ -350,7 +350,7 @@ function ReviewContent() {
           className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2.5 rounded-xl inline-flex items-center gap-2 disabled:opacity-50"
         >
           <CheckCircle2 className="w-4 h-4" />
-          <span>{saving ? 'Ø¯Ø± Ø­Ø§Ù„ Ø«Ø¨Øª Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ...' : 'Ø«Ø¨Øª Ù†Ù‡Ø§ÛŒÛŒ Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ'}</span>
+          <span>{saving ? 'در حال ثبت ارزیابی...' : 'ثبت نهایی ارزیابی'}</span>
         </button>
       </form>
     </div>
@@ -362,7 +362,7 @@ export default function ReviewAttemptPage() {
     <Suspense
       fallback={
         <div className="min-h-screen flex items-center justify-center text-slate-600">
-          Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ ØµÙØ­Ù‡ Ø¯Ø§ÙˆØ±ÛŒ...
+          در حال بارگذاری صفحه داوری...
         </div>
       }
     >

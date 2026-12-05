@@ -194,11 +194,11 @@ export default function OrganizationPage() {
       return;
     }
     if (!file.type.startsWith('image/')) {
-      setStatusMsg('Ù„Ø·ÙØ§Ù‹ ÛŒÚ© ÙØ§ÛŒÙ„ ØªØµÙˆÛŒØ±ÛŒ Ù…Ø¹ØªØ¨Ø± (Ù…Ø«Ù„ PNGØŒ JPG ÛŒØ§ WEBP) Ø§Ù†ØªØ®Ø§Ø¨ Ú©Ù†ÛŒØ¯.');
+      setStatusMsg('لطفاً یک فایل تصویری معتبر (مثل PNG، JPG یا WEBP) انتخاب کنید.');
       return;
     }
     if (file.size > MAX_LOGO_SIZE_BYTES) {
-      setStatusMsg('Ø­Ø¬Ù… Ù„ÙˆÚ¯Ùˆ Ù†Ø¨Ø§ÛŒØ¯ Ø¨ÛŒØ´ØªØ± Ø§Ø² Û² Ù…Ú¯Ø§Ø¨Ø§ÛŒØª Ø¨Ø§Ø´Ø¯.');
+      setStatusMsg('حجم لوگو نباید بیشتر از ۲ مگابایت باشد.');
       return;
     }
     setStatusMsg(null);
@@ -252,7 +252,7 @@ export default function OrganizationPage() {
 
     if (orgErr || !createdOrg) {
       setSavingOrg(false);
-      setStatusMsg('Ø®Ø·Ø§ Ø¯Ø± Ø§ÛŒØ¬Ø§Ø¯ Ø³Ø§Ø²Ù…Ø§Ù†: ' + (orgErr?.message || 'Ù†Ø§Ù…Ø´Ø®Øµ'));
+      setStatusMsg('خطا در ایجاد سازمان: ' + (orgErr?.message || 'نامشخص'));
       return;
     }
 
@@ -265,9 +265,9 @@ export default function OrganizationPage() {
           .update({ logo_url: uploadedLogoUrl })
           .eq('id', createdOrg.id);
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Ø®Ø·Ø§ Ø¯Ø± Ø¢Ù¾Ù„ÙˆØ¯ Ù„ÙˆÚ¯Ùˆ';
+        const msg = err instanceof Error ? err.message : 'خطا در آپلود لوگو';
         setSavingOrg(false);
-        setStatusMsg(`Ø³Ø§Ø²Ù…Ø§Ù† Ø«Ø¨Øª Ø´Ø¯ Ø§Ù…Ø§ Ø¢Ù¾Ù„ÙˆØ¯ Ù„ÙˆÚ¯Ùˆ Ù†Ø§Ù…ÙˆÙÙ‚ Ø¨ÙˆØ¯: ${msg}`);
+        setStatusMsg(`سازمان ثبت شد اما آپلود لوگو ناموفق بود: ${msg}`);
         setActiveOrgId(createdOrg.id);
         await quota.refreshQuota();
         await loadOrgDetails();
@@ -283,7 +283,7 @@ export default function OrganizationPage() {
     setSavingOrg(false);
 
     if (profErr) {
-      setStatusMsg('Ø³Ø§Ø²Ù…Ø§Ù† Ø³Ø§Ø®ØªÙ‡ Ø´Ø¯ Ø§Ù…Ø§ Ø§ØªØµØ§Ù„ Ù¾Ø±ÙˆÙØ§ÛŒÙ„ Ø®Ø·Ø§ Ø¯Ø§Ø´Øª: ' + profErr.message);
+      setStatusMsg('سازمان ساخته شد اما اتصال پروفایل خطا داشت: ' + profErr.message);
       return;
     }
 
@@ -292,7 +292,7 @@ export default function OrganizationPage() {
     setCurrentLogoUrl(uploadedLogoUrl);
     setOrgName('');
     setNewLogoFile(null);
-    setStatusMsg(`Ø³Ø§Ø²Ù…Ø§Ù† Â«${createdOrg.name}Â» Ø¨Ø§ Ù…ÙˆÙÙ‚ÛŒØª Ø«Ø¨Øª Ø´Ø¯.`);
+    setStatusMsg(`سازمان «${createdOrg.name}» با موفقیت ثبت شد.`);
     await quota.refreshQuota();
     await loadOrgDetails();
   };
@@ -328,10 +328,10 @@ export default function OrganizationPage() {
       setCurrentLogoUrl(finalLogoUrl);
       setEditLogoFile(null);
       await quota.refreshQuota();
-      setStatusMsg(`Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø³Ø§Ø²Ù…Ø§Ù† Â«${cleanName}Â» Ø¨Ø§ Ù…ÙˆÙÙ‚ÛŒØª Ø°Ø®ÛŒØ±Ù‡ Ø´Ø¯.`);
+      setStatusMsg(`اطلاعات سازمان «${cleanName}» با موفقیت ذخیره شد.`);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Ø®Ø·Ø§ Ø¯Ø± Ø°Ø®ÛŒØ±Ù‡ Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø³Ø§Ø²Ù…Ø§Ù†';
-      setStatusMsg('Ø®Ø·Ø§ Ø¯Ø± Ø°Ø®ÛŒØ±Ù‡ Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø³Ø§Ø²Ù…Ø§Ù†: ' + msg);
+      const msg = err instanceof Error ? err.message : 'خطا در ذخیره اطلاعات سازمان';
+      setStatusMsg('خطا در ذخیره اطلاعات سازمان: ' + msg);
     } finally {
       setSavingEdit(false);
     }
@@ -352,14 +352,14 @@ export default function OrganizationPage() {
     setSavingEdit(false);
 
     if (error) {
-      setStatusMsg('Ø®Ø·Ø§ Ø¯Ø± Ø­Ø°Ù Ù„ÙˆÚ¯Ùˆ: ' + error.message);
+      setStatusMsg('خطا در حذف لوگو: ' + error.message);
       return;
     }
 
     setCurrentLogoUrl(null);
     setEditLogoFile(null);
     await quota.refreshQuota();
-    setStatusMsg('Ù„ÙˆÚ¯ÙˆÛŒ Ø´Ø±Ú©Øª Ø­Ø°Ù Ø´Ø¯.');
+    setStatusMsg('لوگوی شرکت حذف شد.');
   };
 
   const handleChangePlan = async (newTier: PlanTier) => {
@@ -381,14 +381,14 @@ export default function OrganizationPage() {
     setUpdatingPlan(false);
 
     if (error) {
-      setStatusMsg('Ø®Ø·Ø§ Ø¯Ø± ØªØºÛŒÛŒØ± Ù¾Ù„Ù† Ø§Ø´ØªØ±Ø§Ú©ÛŒ: ' + error.message);
+      setStatusMsg('خطا در تغییر پلن اشتراکی: ' + error.message);
       return;
     }
 
     await quota.refreshQuota();
     await loadOrgDetails();
     setStatusMsg(
-      `Ù¾Ù„Ù† Ø³Ø§Ø²Ù…Ø§Ù† Ø¨Ù‡ ${getPlanLabel(newTier)} Ø¨Ø§ Ø³Ù‚Ù ${newLimit} Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ Ø¯Ø± Ù…Ø§Ù‡ ØªØºÛŒÛŒØ± Ú©Ø±Ø¯.`
+      `پلن سازمان به ${getPlanLabel(newTier)} با سقف ${newLimit} ارزیابی در ماه تغییر کرد.`
     );
   };
 
@@ -401,7 +401,7 @@ export default function OrganizationPage() {
     setErrorMsg(null);
 
     try {
-      // Û±. Ø§Ú¯Ø± Ø³Ø§Ø²Ù…Ø§Ù† ÙØ¹Ø§Ù„ ÙˆØ¬ÙˆØ¯ Ø¯Ø§Ø±Ø¯ØŒ Ø§Ø¨ØªØ¯Ø§ Ø³Ù‡Ù…ÛŒÙ‡ Ù…Ø§Ù‡Ø§Ù†Ù‡ ÛŒØ§ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡ Ø±Ø§ Ø¨Ù‡ ØµÙˆØ±Øª Ø§ØªÙ…ÛŒ Ú†Ú© Ùˆ Ú©Ø³Ø± Ú©Ù†
+      // ۱. اگر سازمان فعال وجود دارد، ابتدا سهمیه ماهانه یا توکن اضافه را به صورت اتمی چک و کسر کن
       let quotaMessage: string | null = null;
       if (effectiveOrgId) {
         const { data: quotaData, error: quotaError } = await supabase
@@ -416,7 +416,7 @@ export default function OrganizationPage() {
           setErrorMsg(
             quotaResult?.message ||
               quotaError?.message ||
-              'Ø³Ù‡Ù…ÛŒÙ‡ Ø¯Ø¹ÙˆØª Ø´Ù…Ø§ ØªÙ…Ø§Ù… Ø´Ø¯Ù‡ Ø§Ø³Øª. Ù„Ø·ÙØ§Ù‹ Ù¾Ù„Ù† Ø±Ø§ Ø§Ø±ØªÙ‚Ø§ Ø¯Ù‡ÛŒØ¯ ÛŒØ§ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡ Ø¨Ø®Ø±ÛŒØ¯.'
+              'سهمیه دعوت شما تمام شده است. لطفاً پلن را ارتقا دهید یا توکن اضافه بخرید.'
           );
           return;
         }
@@ -424,13 +424,13 @@ export default function OrganizationPage() {
         quotaMessage = quotaResult.message;
       }
 
-      // Û². ØªÙˆÙ„ÛŒØ¯ ØªÙˆÚ©Ù† Ùˆ ØªØ§Ø±ÛŒØ® Ø§Ù†Ù‚Ø¶Ø§
+      // ۲. تولید توکن و تاریخ انقضا
       const token = `${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
       const expiresAt = new Date(
         Date.now() + DEFAULT_INVITE_EXPIRY_DAYS * 24 * 60 * 60 * 1000
       ).toISOString();
 
-      // Û³. Ø«Ø¨Øª Ø¯Ø¹ÙˆØªâ€ŒÙ†Ø§Ù…Ù‡ Ø¯Ø± Ø¯ÛŒØªØ§Ø¨ÛŒØ³
+      // ۳. ثبت دعوت‌نامه در دیتابیس
       const { data: createdInv, error } = await supabase
         .from('challenge_invitations')
         .insert({
@@ -446,7 +446,7 @@ export default function OrganizationPage() {
         .single();
 
       if (error || !createdInv) {
-        setErrorMsg('Ø®Ø·Ø§ Ø¯Ø± ØªÙˆÙ„ÛŒØ¯ Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª: ' + (error?.message || 'Ù†Ø§Ù…Ø´Ø®Øµ'));
+        setErrorMsg('خطا در تولید لینک دعوت: ' + (error?.message || 'نامشخص'));
         return;
       }
 
@@ -457,8 +457,8 @@ export default function OrganizationPage() {
 
       setStatusMsg(
         quotaMessage
-          ? `Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª Ø§Ø®ØªØµØ§ØµÛŒ Ø³Ø§Ø®ØªÙ‡ Ø´Ø¯ (${quotaMessage}).`
-          : 'Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª Ø§Ø®ØªØµØ§ØµÛŒ Ø³Ø§Ø®ØªÙ‡ Ø´Ø¯Ø› Ù…ÛŒâ€ŒØªÙˆØ§Ù†ÛŒØ¯ Ø¢Ù† Ø±Ø§ Ø¨Ø±Ø§ÛŒ Ú©Ø§Ø±Ø¬Ùˆ Ú©Ù¾ÛŒ Ú©Ù†ÛŒØ¯.'
+          ? `لینک دعوت اختصاصی ساخته شد (${quotaMessage}).`
+          : 'لینک دعوت اختصاصی ساخته شد؛ می‌توانید آن را برای کارجو کپی کنید.'
       );
     } finally {
       setCreatingInvite(false);
@@ -469,9 +469,9 @@ export default function OrganizationPage() {
     setStatusMsg(null);
     setErrorMsg(null);
 
-    const scenarioLabel = scenarioTitleMap[inv.scenario_id] || 'Ø§ÛŒÙ† Ú†Ø§Ù„Ø´';
+    const scenarioLabel = scenarioTitleMap[inv.scenario_id] || 'این چالش';
     const confirmed = window.confirm(
-      `Ø¢ÛŒØ§ Ø§Ø² Ø­Ø°Ù Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª Ù…Ø±Ø¨ÙˆØ· Ø¨Ù‡ Â«${scenarioLabel}Â» Ù…Ø·Ù…Ø¦Ù† Ù‡Ø³ØªÛŒØ¯ØŸ`
+      `آیا از حذف لینک دعوت مربوط به «${scenarioLabel}» مطمئن هستید؟`
     );
     if (!confirmed) return;
 
@@ -485,7 +485,7 @@ export default function OrganizationPage() {
     setDeletingInviteId(null);
 
     if (error) {
-      setStatusMsg('Ø®Ø·Ø§ Ø¯Ø± Ø­Ø°Ù Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª: ' + error.message);
+      setStatusMsg('خطا در حذف لینک دعوت: ' + error.message);
       return;
     }
 
@@ -493,7 +493,7 @@ export default function OrganizationPage() {
     if (copiedToken === inv.token) {
       setCopiedToken(null);
     }
-    setStatusMsg('Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª Ø¨Ø§ Ù…ÙˆÙÙ‚ÛŒØª Ø­Ø°Ù Ø´Ø¯.');
+    setStatusMsg('لینک دعوت با موفقیت حذف شد.');
   };
 
   const getInviteUrl = (token: string) => {
@@ -526,7 +526,7 @@ export default function OrganizationPage() {
   if (roleLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-600 text-sm">
-        Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ...
+        در حال بارگذاری...
       </div>
     );
   }
@@ -544,7 +544,7 @@ export default function OrganizationPage() {
           className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" />
-          <span>Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯</span>
+          <span>بازگشت به داشبورد</span>
         </button>
 
         <div className="flex items-center gap-3">
@@ -553,7 +553,7 @@ export default function OrganizationPage() {
             onClick={() => router.push('/pricing')}
             className="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold transition cursor-pointer"
           >
-            Ø®Ø±ÛŒØ¯ ØªÙˆÚ©Ù† Ùˆ ØªØ¹Ø±ÙÙ‡â€ŒÙ‡Ø§
+            خرید توکن و تعرفه‌ها
           </button>
 
           <LogoutButton />
@@ -566,10 +566,10 @@ export default function OrganizationPage() {
         </div>
         <div>
           <h1 className="text-2xl font-bold text-slate-900">
-            ÙØ¶Ø§ÛŒ Ú©Ø§Ø±ÛŒ Ø³Ø§Ø²Ù…Ø§Ù†ØŒ Ù¾Ù„Ù† Ùˆ Ø¯Ø¹ÙˆØª Ú©Ø§Ø±Ø¬Ùˆ
+            فضای کاری سازمان، پلن و دعوت کارجو
           </h1>
           <p className="text-sm text-slate-500 mt-0.5">
-            Ù…Ø¯ÛŒØ±ÛŒØª Ù†Ø§Ù… Ùˆ Ù„ÙˆÚ¯ÙˆÛŒ Ø´Ø±Ú©ØªØŒ Ø³Ù‡Ù…ÛŒÙ‡ Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ Ù…Ø§Ù‡Ø§Ù†Ù‡ØŒ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡ Ùˆ Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª Ø§Ø®ØªØµØ§ØµÛŒ
+            مدیریت نام و لوگوی شرکت، سهمیه ارزیابی ماهانه، توکن اضافه و لینک دعوت اختصاصی
           </p>
         </div>
       </div>
@@ -582,7 +582,7 @@ export default function OrganizationPage() {
             onClick={() => router.push('/pricing')}
             className="px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
           >
-            Ø®Ø±ÛŒØ¯ ØªÙˆÚ©Ù† ÛŒØ§ Ø§Ø±ØªÙ‚Ø§ÛŒ Ù¾Ù„Ù†
+            خرید توکن یا ارتقای پلن
           </button>
         </div>
       )}
@@ -594,7 +594,7 @@ export default function OrganizationPage() {
       )}
 
       <section className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-5">
-        <h2 className="text-lg font-bold text-slate-900">Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø³Ø§Ø²Ù…Ø§Ù† Ùˆ Ø³Ù‡Ù…ÛŒÙ‡ Ù…Ø§Ù‡Ø§Ù†Ù‡</h2>
+        <h2 className="text-lg font-bold text-slate-900">اطلاعات سازمان و سهمیه ماهانه</h2>
 
         {quota.organizationName ? (
           <div className="space-y-5">
@@ -613,7 +613,7 @@ export default function OrganizationPage() {
                 )}
 
                 <div>
-                  <div className="text-xs text-indigo-700 font-semibold">Ø³Ø§Ø²Ù…Ø§Ù† ÙØ¹Ø§Ù„</div>
+                  <div className="text-xs text-indigo-700 font-semibold">سازمان فعال</div>
                   <div className="text-base font-bold text-slate-900 mt-0.5">
                     {quota.organizationName}
                   </div>
@@ -630,7 +630,7 @@ export default function OrganizationPage() {
               className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4"
             >
               <div className="text-xs font-bold text-slate-800">
-                ÙˆÛŒØ±Ø§ÛŒØ´ Ù†Ø§Ù… Ø´Ø±Ú©Øª Ùˆ Ù„ÙˆÚ¯ÙˆÛŒ Ø§Ø®ØªÛŒØ§Ø±ÛŒ
+                ویرایش نام شرکت و لوگوی اختیاری
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -638,7 +638,7 @@ export default function OrganizationPage() {
                   {activePreviewUrl ? (
                     <img
                       src={activePreviewUrl}
-                      alt="Ù¾ÛŒØ´â€ŒÙ†Ù…Ø§ÛŒØ´ Ù„ÙˆÚ¯Ùˆ"
+                      alt="پیش‌نمایش لوگو"
                       className="w-full h-full object-contain p-1"
                     />
                   ) : (
@@ -650,7 +650,7 @@ export default function OrganizationPage() {
                   <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 text-xs font-semibold cursor-pointer transition">
                     <ImagePlus className="w-4 h-4 text-indigo-600" />
                     <span>
-                      {currentLogoUrl ? 'ØªØºÛŒÛŒØ± Ù„ÙˆÚ¯Ùˆ (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)' : 'Ø§ÙØ²ÙˆØ¯Ù† Ù„ÙˆÚ¯Ùˆ (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)'}
+                      {currentLogoUrl ? 'تغییر لوگو (اختیاری)' : 'افزودن لوگو (اختیاری)'}
                     </span>
                     <input
                       type="file"
@@ -666,7 +666,7 @@ export default function OrganizationPage() {
                       onClick={() => setEditLogoFile(null)}
                       className="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/60 transition cursor-pointer"
                     >
-                      Ø§Ù†ØµØ±Ø§Ù Ø§Ø² ÙØ§ÛŒÙ„ Ø¬Ø¯ÛŒØ¯
+                      انصراف از فایل جدید
                     </button>
                   )}
 
@@ -678,7 +678,7 @@ export default function OrganizationPage() {
                       className="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>Ø­Ø°Ù Ù„ÙˆÚ¯Ùˆ</span>
+                      <span>حذف لوگو</span>
                     </button>
                   )}
                 </div>
@@ -690,7 +690,7 @@ export default function OrganizationPage() {
                   required
                   value={editOrgName}
                   onChange={(e) => setEditOrgName(e.target.value)}
-                  placeholder="Ù†Ø§Ù… Ø´Ø±Ú©Øª ÛŒØ§ Ø³Ø§Ø²Ù…Ø§Ù†"
+                  placeholder="نام شرکت یا سازمان"
                   className="flex-1 min-w-[220px] px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500"
                 />
                 <button
@@ -698,14 +698,14 @@ export default function OrganizationPage() {
                   disabled={savingEdit}
                   className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition disabled:opacity-50 cursor-pointer"
                 >
-                  {savingEdit ? 'Ø¯Ø± Ø­Ø§Ù„ Ø°Ø®ÛŒØ±Ù‡...' : 'Ø°Ø®ÛŒØ±Ù‡ Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø´Ø±Ú©Øª'}
+                  {savingEdit ? 'در حال ذخیره...' : 'ذخیره اطلاعات شرکت'}
                 </button>
                 <button
                   type="button"
                   onClick={() => router.push('/pricing')}
                   className="px-4 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition cursor-pointer"
                 >
-                  Ù…Ø´Ø§Ù‡Ø¯Ù‡ Ø¬Ø¯ÙˆÙ„ ØªØ¹Ø±ÙÙ‡â€ŒÙ‡Ø§
+                  مشاهده جدول تعرفه‌ها
                 </button>
               </div>
             </form>
@@ -714,11 +714,11 @@ export default function OrganizationPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-slate-700">
                 <span className="inline-flex items-center gap-1.5">
                   <Gauge className="w-4 h-4 text-indigo-600" />
-                  <span>Ù…ØµØ±Ù Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ Ù…Ø§Ù‡ Ø¬Ø§Ø±ÛŒ</span>
+                  <span>مصرف ارزیابی ماه جاری</span>
                 </span>
                 <span>
-                  {quota.usedThisMonth} Ø§Ø² {quota.monthlyLimit} Ø§Ø±Ø²ÛŒØ§Ø¨ÛŒ ({quota.remaining}{' '}
-                  Ø¨Ø§Ù‚ÛŒÙ…Ø§Ù†Ø¯Ù‡)
+                  {quota.usedThisMonth} از {quota.monthlyLimit} ارزیابی ({quota.remaining}{' '}
+                  باقیمانده)
                 </span>
               </div>
 
@@ -734,17 +734,17 @@ export default function OrganizationPage() {
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
                 <span className="inline-flex items-center gap-1.5 text-amber-800 font-semibold">
                   <Coins className="w-4 h-4 text-amber-600" />
-                  <span>Ù…ÙˆØ¬ÙˆØ¯ÛŒ ØªÙˆÚ©Ù† Ø§Ø¶Ø§ÙÙ‡: {extraTokensBalance} ØªÙˆÚ©Ù†</span>
+                  <span>موجودی توکن اضافه: {extraTokensBalance} توکن</span>
                 </span>
                 <span className="text-emerald-700 font-semibold">
-                  Ú©Ù„ Ø¯Ø¹ÙˆØª Ù‚Ø§Ø¨Ù„ Ø§Ø±Ø³Ø§Ù„: {totalAvailableWithTokens} Ø¯Ø¹ÙˆØª
+                  کل دعوت قابل ارسال: {totalAvailableWithTokens} دعوت
                 </span>
               </div>
             </div>
 
             <div className="space-y-2">
               <div className="text-xs font-semibold text-slate-700">
-                Ø§Ù†ØªØ®Ø§Ø¨ / ØªØºÛŒÛŒØ± Ù¾Ù„Ù† Ø§Ø´ØªØ±Ø§Ú©ÛŒ Ø³Ø§Ø²Ù…Ø§Ù†:
+                انتخاب / تغییر پلن اشتراکی سازمان:
               </div>
               <div className="flex flex-wrap gap-2">
                 {(['free', 'starter', 'pro', 'enterprise'] as PlanTier[]).map((tier) => {
@@ -761,7 +761,7 @@ export default function OrganizationPage() {
                           : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'
                       }`}
                     >
-                      {getPlanLabel(tier)} â€” {PLAN_QUOTAS[tier]}/Ù…Ø§Ù‡
+                      {getPlanLabel(tier)} — {PLAN_QUOTAS[tier]}/ماه
                     </button>
                   );
                 })}
@@ -776,7 +776,7 @@ export default function OrganizationPage() {
                 required
                 value={orgName}
                 onChange={(e) => setOrgName(e.target.value)}
-                placeholder="Ù†Ø§Ù… Ø´Ø±Ú©Øª ÛŒØ§ Ø³Ø§Ø²Ù…Ø§Ù† (Ù…Ø«Ø§Ù„: Ø§Ø³ØªØ§Ø±ØªØ§Ù¾ Ù¾Ø±Ø¯Ø§Ø²Ø´ Ø¯Ø§Ø¯Ù‡)"
+                placeholder="نام شرکت یا سازمان (مثال: استارتاپ پردازش داده)"
                 className="flex-1 min-w-[240px] px-3.5 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
               />
               <button
@@ -784,7 +784,7 @@ export default function OrganizationPage() {
                 disabled={savingOrg}
                 className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition disabled:opacity-50 cursor-pointer"
               >
-                {savingOrg ? 'Ø¯Ø± Ø­Ø§Ù„ Ø«Ø¨Øª...' : 'Ø«Ø¨Øª Ø³Ø§Ø²Ù…Ø§Ù†'}
+                {savingOrg ? 'در حال ثبت...' : 'ثبت سازمان'}
               </button>
             </div>
 
@@ -792,13 +792,13 @@ export default function OrganizationPage() {
               {newLogoPreview && (
                 <img
                   src={newLogoPreview}
-                  alt="Ù¾ÛŒØ´â€ŒÙ†Ù…Ø§ÛŒØ´ Ù„ÙˆÚ¯Ùˆ"
+                  alt="پیش‌نمایش لوگو"
                   className="w-12 h-12 rounded-xl object-contain border border-slate-200 bg-slate-50 p-1"
                 />
               )}
               <label className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition">
                 <ImagePlus className="w-4 h-4 text-indigo-600" />
-                <span>{newLogoFile ? newLogoFile.name : 'Ø§Ù†ØªØ®Ø§Ø¨ Ù„ÙˆÚ¯ÙˆÛŒ Ø´Ø±Ú©Øª (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)'}</span>
+                <span>{newLogoFile ? newLogoFile.name : 'انتخاب لوگوی شرکت (اختیاری)'}</span>
                 <input
                   type="file"
                   accept="image/*"
@@ -812,7 +812,7 @@ export default function OrganizationPage() {
                   onClick={() => setNewLogoFile(null)}
                   className="text-xs text-rose-600 hover:underline cursor-pointer"
                 >
-                  Ø­Ø°Ù ÙØ§ÛŒÙ„ Ø§Ù†ØªØ®Ø§Ø¨â€ŒØ´Ø¯Ù‡
+                  حذف فایل انتخاب‌شده
                 </button>
               )}
             </div>
@@ -823,7 +823,7 @@ export default function OrganizationPage() {
       <section className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
         <div className="flex items-center gap-2">
           <Link2 className="w-5 h-5 text-indigo-600" />
-          <h2 className="text-lg font-bold text-slate-900">ØªÙˆÙ„ÛŒØ¯ Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª Ø§Ø®ØªØµØ§ØµÛŒ Ú©Ø§Ø±Ø¬Ùˆ</h2>
+          <h2 className="text-lg font-bold text-slate-900">تولید لینک دعوت اختصاصی کارجو</h2>
         </div>
 
         <form onSubmit={handleCreateInvitation} className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -843,7 +843,7 @@ export default function OrganizationPage() {
             type="email"
             value={candidateEmail}
             onChange={(e) => setCandidateEmail(e.target.value)}
-            placeholder="Ø§ÛŒÙ…ÛŒÙ„ Ú©Ø§Ø±Ø¬Ùˆ (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)"
+            placeholder="ایمیل کارجو (اختیاری)"
             className="px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm outline-none focus:ring-2 focus:ring-indigo-500"
           />
 
@@ -853,7 +853,7 @@ export default function OrganizationPage() {
             className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition disabled:opacity-50 cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>{creatingInvite ? 'Ø¯Ø± Ø­Ø§Ù„ Ø³Ø§Ø®Øª...' : 'Ø³Ø§Ø®Øª Ù„ÛŒÙ†Ú© Ø¯Ø¹ÙˆØª'}</span>
+            <span>{creatingInvite ? 'در حال ساخت...' : 'ساخت لینک دعوت'}</span>
           </button>
         </form>
 
@@ -869,7 +869,7 @@ export default function OrganizationPage() {
                 >
                   <div className="space-y-0.5 min-w-0">
                     <div className="text-sm font-semibold text-slate-900">
-                      {scenarioTitleMap[inv.scenario_id] || 'Ú†Ø§Ù„Ø´'}
+                      {scenarioTitleMap[inv.scenario_id] || 'چالش'}
                       {inv.candidate_email && (
                         <span className="text-xs font-normal text-slate-500 mr-2">
                           ({inv.candidate_email})
@@ -888,12 +888,12 @@ export default function OrganizationPage() {
                       {isCopied ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Ú©Ù¾ÛŒ Ø´Ø¯</span>
+                          <span>کپی شد</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Ú©Ù¾ÛŒ Ù„ÛŒÙ†Ú©</span>
+                          <span>کپی لینک</span>
                         </>
                       )}
                     </button>
@@ -905,7 +905,7 @@ export default function OrganizationPage() {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition cursor-pointer disabled:opacity-50"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>{deletingInviteId === inv.id ? 'Ø¯Ø± Ø­Ø§Ù„ Ø­Ø°Ù...' : 'Ø­Ø°Ù'}</span>
+                      <span>{deletingInviteId === inv.id ? 'در حال حذف...' : 'حذف'}</span>
                     </button>
                   </div>
                 </div>

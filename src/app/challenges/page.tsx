@@ -53,7 +53,7 @@ function extractScenarioMeta(scenarios: RawCandidateInvitation['scenarios']) {
   const org = Array.isArray(orgRaw) ? orgRaw[0] : orgRaw;
 
   return {
-    title: sc?.title ?? 'Ú†Ø§Ù„Ø´ Ø¨Ø¯ÙˆÙ† Ø¹Ù†ÙˆØ§Ù†',
+    title: sc?.title ?? 'چالش بدون عنوان',
     organization_name: org?.name ?? null,
   };
 }
@@ -73,7 +73,7 @@ export default function ChallengesPage() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [actionMsg, setActionMsg] = useState<string | null>(null);
 
-  // State Ù…Ø±Ø¨ÙˆØ· Ø¨Ù‡ ÙˆÛŒØ±Ø§ÛŒØ´ Ú†Ø§Ù„Ø´
+  // State مربوط به ویرایش چالش
   const [editingScenario, setEditingScenario] = useState<ScenarioItem | null>(null);
   const [editTitle, setEditTitle] = useState('');
   const [editCategory, setEditCategory] = useState('');
@@ -82,7 +82,7 @@ export default function ChallengesPage() {
   const [editProblemStatement, setEditProblemStatement] = useState('');
   const [savingEdit, setSavingEdit] = useState(false);
 
-  // State Ù…Ø±Ø¨ÙˆØ· Ø¨Ù‡ Ø­Ø°Ù Ú†Ø§Ù„Ø´
+  // State مربوط به حذف چالش
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadScenarios = useCallback(async () => {
@@ -108,7 +108,7 @@ export default function ChallengesPage() {
 
       setLoading(false);
       if (error) {
-        setErrorMsg('Ø®Ø·Ø§ Ø¯Ø± Ø¯Ø±ÛŒØ§ÙØª Ù„ÛŒØ³Øª Ú†Ø§Ù„Ø´â€ŒÙ‡Ø§: ' + error.message);
+        setErrorMsg('خطا در دریافت لیست چالش‌ها: ' + error.message);
         return;
       }
 
@@ -145,7 +145,7 @@ export default function ChallengesPage() {
     setLoading(false);
 
     if (invError) {
-      setErrorMsg('Ø®Ø·Ø§ Ø¯Ø± Ø¯Ø±ÛŒØ§ÙØª Ù„ÛŒØ³Øª Ø¯Ø¹ÙˆØªâ€ŒÙ‡Ø§: ' + invError.message);
+      setErrorMsg('خطا در دریافت لیست دعوت‌ها: ' + invError.message);
       return;
     }
 
@@ -180,12 +180,12 @@ export default function ChallengesPage() {
       .eq('id', invitationId);
 
     if (error) {
-      setErrorMsg('Ø®Ø·Ø§ Ø¯Ø± Ø­Ø°Ù Ú†Ø§Ù„Ø´ Ø§Ø² Ù„ÛŒØ³Øª: ' + error.message);
+      setErrorMsg('خطا در حذف چالش از لیست: ' + error.message);
       return;
     }
 
     setCandidateChallenges((prev) => prev.filter((item) => item.id !== invitationId));
-    setActionMsg('Ú†Ø§Ù„Ø´ Ø§Ø² Ù„ÛŒØ³Øª Ø´Ù…Ø§ Ø­Ø°Ù Ø´Ø¯.');
+    setActionMsg('چالش از لیست شما حذف شد.');
   };
 
   const handleOpenCandidateChallenge = (item: SimpleCandidateChallenge) => {
@@ -209,7 +209,7 @@ export default function ChallengesPage() {
     if (!editingScenario) return;
 
     if (!editTitle.trim()) {
-      setErrorMsg('Ø¹Ù†ÙˆØ§Ù† Ú†Ø§Ù„Ø´ Ø§Ù„Ø²Ø§Ù…ÛŒ Ø§Ø³Øª.');
+      setErrorMsg('عنوان چالش الزامی است.');
       return;
     }
 
@@ -219,7 +219,7 @@ export default function ChallengesPage() {
 
     const payload = {
       title: editTitle.trim(),
-      category: editCategory.trim() || 'Ø¹Ù…ÙˆÙ…ÛŒ',
+      category: editCategory.trim() || 'عمومی',
       difficulty: editDifficulty.trim() || null,
       duration_minutes: Number(editDuration) > 0 ? Number(editDuration) : 60,
       problem_statement: editProblemStatement.trim() || null,
@@ -233,7 +233,7 @@ export default function ChallengesPage() {
     setSavingEdit(false);
 
     if (error) {
-      setErrorMsg('Ø®Ø·Ø§ Ø¯Ø± ÙˆÛŒØ±Ø§ÛŒØ´ Ú†Ø§Ù„Ø´: ' + error.message);
+      setErrorMsg('خطا در ویرایش چالش: ' + error.message);
       return;
     }
 
@@ -241,7 +241,7 @@ export default function ChallengesPage() {
       prev.map((s) => (s.id === editingScenario.id ? { ...s, ...payload } : s))
     );
     setEditingScenario(null);
-    setActionMsg('Ú†Ø§Ù„Ø´ Ø¨Ø§ Ù…ÙˆÙÙ‚ÛŒØª ÙˆÛŒØ±Ø§ÛŒØ´ Ø´Ø¯.');
+    setActionMsg('چالش با موفقیت ویرایش شد.');
   };
 
   const handleDeleteScenario = async (e: React.MouseEvent, item: ScenarioItem) => {
@@ -250,7 +250,7 @@ export default function ChallengesPage() {
     setActionMsg(null);
 
     const confirmed = window.confirm(
-      `Ø¢ÛŒØ§ Ø§Ø² Ø­Ø°Ù Ú†Ø§Ù„Ø´ Â«${item.title}Â» Ù…Ø·Ù…Ø¦Ù† Ù‡Ø³ØªÛŒØ¯ØŸ Ø§ÛŒÙ† Ø¹Ù…Ù„ÛŒØ§Øª Ù‚Ø§Ø¨Ù„ Ø¨Ø§Ø²Ú¯Ø´Øª Ù†ÛŒØ³Øª.`
+      `آیا از حذف چالش «${item.title}» مطمئن هستید؟ این عملیات قابل بازگشت نیست.`
     );
     if (!confirmed) return;
 
@@ -266,16 +266,16 @@ export default function ChallengesPage() {
     if (error) {
       if (error.code === '23503') {
         setErrorMsg(
-          'Ø§ÛŒÙ† Ú†Ø§Ù„Ø´ Ø¯Ø§Ø±Ø§ÛŒ Ø¯Ø¹ÙˆØªâ€ŒÙ†Ø§Ù…Ù‡ ÛŒØ§ ØªÙ„Ø§Ø´ Ø«Ø¨Øªâ€ŒØ´Ø¯Ù‡ Ø§Ø³Øª Ùˆ Ø§Ù…Ú©Ø§Ù† Ø­Ø°Ù Ù…Ø³ØªÙ‚ÛŒÙ… Ø¢Ù† ÙˆØ¬ÙˆØ¯ Ù†Ø¯Ø§Ø±Ø¯. Ø§Ø¨ØªØ¯Ø§ Ù…ÙˆØ§Ø±Ø¯ ÙˆØ§Ø¨Ø³ØªÙ‡ Ø±Ø§ Ø­Ø°Ù Ú©Ù†ÛŒØ¯.'
+          'این چالش دارای دعوت‌نامه یا تلاش ثبت‌شده است و امکان حذف مستقیم آن وجود ندارد. ابتدا موارد وابسته را حذف کنید.'
         );
       } else {
-        setErrorMsg('Ø®Ø·Ø§ Ø¯Ø± Ø­Ø°Ù Ú†Ø§Ù„Ø´: ' + error.message);
+        setErrorMsg('خطا در حذف چالش: ' + error.message);
       }
       return;
     }
 
     setScenarios((prev) => prev.filter((s) => s.id !== item.id));
-    setActionMsg('Ú†Ø§Ù„Ø´ Ø¨Ø§ Ù…ÙˆÙÙ‚ÛŒØª Ø­Ø°Ù Ø´Ø¯.');
+    setActionMsg('چالش با موفقیت حذف شد.');
   };
 
   return (
@@ -287,12 +287,12 @@ export default function ChallengesPage() {
           </div>
           <div>
             <h1 className="text-2xl font-bold text-slate-900">
-              {canManageScenarios ? 'Ú†Ø§Ù„Ø´â€ŒÙ‡Ø§ Ùˆ Ø³Ù†Ø§Ø±ÛŒÙˆÙ‡Ø§ÛŒ Ø³Ù†Ø¬Ø´' : 'Ú†Ø§Ù„Ø´â€ŒÙ‡Ø§ÛŒ Ù…Ù†'}
+              {canManageScenarios ? 'چالش‌ها و سناریوهای سنجش' : 'چالش‌های من'}
             </h1>
             <p className="text-sm text-slate-500 mt-0.5">
               {canManageScenarios
-                ? 'ÛŒÚ© Ø³Ù†Ø§Ø±ÛŒÙˆ Ø±Ø§ Ø§Ù†ØªØ®Ø§Ø¨ Ú©Ù†ÛŒØ¯ ØªØ§ ÙˆØ§Ø±Ø¯ Ù…Ø­ÛŒØ· Ø­Ù„ Ù…Ø³Ø¦Ù„Ù‡ Ùˆ Ø§Ø±Ø³Ø§Ù„ Ú¯Ø²Ø§Ø±Ø´ Ø´ÙˆÛŒØ¯'
-                : 'Ú†Ø§Ù„Ø´â€ŒÙ‡Ø§ÛŒ ÙØ¹Ø§Ù„ Ùˆ Ø¯Ø± Ù…Ù‡Ù„Øª Ù…Ù‚Ø±Ø± Ø¨Ø±Ø§ÛŒ Ø´Ù…Ø§'}
+                ? 'یک سناریو را انتخاب کنید تا وارد محیط حل مسئله و ارسال گزارش شوید'
+                : 'چالش‌های فعال و در مهلت مقرر برای شما'}
             </p>
           </div>
         </div>
@@ -305,7 +305,7 @@ export default function ChallengesPage() {
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Ø³Ø§Ø®Øª Ú†Ø§Ù„Ø´ Ø¬Ø¯ÛŒØ¯</span>
+              <span>ساخت چالش جدید</span>
             </button>
           )}
 
@@ -314,7 +314,7 @@ export default function ChallengesPage() {
             onClick={() => router.push('/dashboard')}
             className="inline-flex items-center gap-1.5 text-sm text-slate-600 hover:text-slate-900 cursor-pointer"
           >
-            <span>Ø¨Ø§Ø²Ú¯Ø´Øª Ø¨Ù‡ Ø¯Ø§Ø´Ø¨ÙˆØ±Ø¯</span>
+            <span>بازگشت به داشبورد</span>
             <ArrowLeft className="w-4 h-4" />
           </button>
 
@@ -329,7 +329,7 @@ export default function ChallengesPage() {
       )}
 
       {(loading || roleLoading) && (
-        <div className="py-12 text-center text-slate-500">Ø¯Ø± Ø­Ø§Ù„ Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ Ú†Ø§Ù„Ø´â€ŒÙ‡Ø§...</div>
+        <div className="py-12 text-center text-slate-500">در حال بارگذاری چالش‌ها...</div>
       )}
 
       {errorMsg && (
@@ -338,7 +338,7 @@ export default function ChallengesPage() {
         </div>
       )}
 
-      {/* Ù†Ù…Ø§ÛŒ Ú©Ø§Ø±Ø¬Ùˆ: Ù„ÛŒØ³Øª Ø³Ø§Ø¯Ù‡ Ø¨Ø§ ØªØ§ÛŒÙ… Ø§Ù†Ù‚Ø¶Ø§ Ùˆ Ø¯Ú©Ù…Ù‡ Ø­Ø°Ù */}
+      {/* نمای کارجو: لیست ساده با تایم انقضا و دکمه حذف */}
       {!loading && !roleLoading && !errorMsg && !canManageScenarios && (
         <SimpleCandidateChallengeList
           items={candidateChallenges}
@@ -347,17 +347,17 @@ export default function ChallengesPage() {
         />
       )}
 
-      {/* Ù†Ù…Ø§ÛŒ Ù…Ø¯ÛŒØ±/Ø³Ø§Ø²Ù…Ø§Ù†/Ø¯Ø§ÙˆØ±: Ù…Ø¯ÛŒØ±ÛŒØª Ø³Ù†Ø§Ø±ÛŒÙˆÙ‡Ø§ */}
+      {/* نمای مدیر/سازمان/داور: مدیریت سناریوها */}
       {!loading && !roleLoading && !errorMsg && canManageScenarios && scenarios.length === 0 && (
         <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm space-y-3">
-          <p>Ù‡ÛŒÚ† Ø³Ù†Ø§Ø±ÛŒÙˆÛŒÛŒ Ø¯Ø± Ø¯ÛŒØªØ§Ø¨ÛŒØ³ Ø«Ø¨Øª Ù†Ø´Ø¯Ù‡ Ø§Ø³Øª.</p>
+          <p>هیچ سناریویی در دیتابیس ثبت نشده است.</p>
           <button
             type="button"
             onClick={() => router.push('/challenges/new')}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
-            <span>Ø§ÙˆÙ„ÛŒÙ† Ú†Ø§Ù„Ø´ Ø±Ø§ Ø¨Ø³Ø§Ø²ÛŒØ¯</span>
+            <span>اولین چالش را بسازید</span>
           </button>
         </div>
       )}
@@ -373,7 +373,7 @@ export default function ChallengesPage() {
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700">
-                    {item.category || 'Ø¹Ù…ÙˆÙ…ÛŒ'}
+                    {item.category || 'عمومی'}
                   </span>
 
                   <div className="flex items-center gap-1.5">
@@ -387,7 +387,7 @@ export default function ChallengesPage() {
                     <button
                       type="button"
                       onClick={(e) => openEditModal(e, item)}
-                      title="ÙˆÛŒØ±Ø§ÛŒØ´ Ú†Ø§Ù„Ø´"
+                      title="ویرایش چالش"
                       className="p-1.5 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-indigo-50 transition cursor-pointer"
                     >
                       <Pencil className="w-4 h-4" />
@@ -396,7 +396,7 @@ export default function ChallengesPage() {
                       type="button"
                       disabled={deletingId === item.id}
                       onClick={(e) => handleDeleteScenario(e, item)}
-                      title="Ø­Ø°Ù Ú†Ø§Ù„Ø´"
+                      title="حذف چالش"
                       className="p-1.5 rounded-lg text-slate-600 hover:text-rose-600 hover:bg-rose-50 disabled:opacity-50 transition cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
@@ -416,16 +416,16 @@ export default function ChallengesPage() {
               <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
                 <span className="inline-flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-slate-400" />
-                  <span>Ù…Ù‡Ù„Øª: {item.duration_minutes ?? 60} Ø¯Ù‚ÛŒÙ‚Ù‡</span>
+                  <span>مهلت: {item.duration_minutes ?? 60} دقیقه</span>
                 </span>
-                <span className="font-semibold text-indigo-600">Ù…Ø´Ø§Ù‡Ø¯Ù‡ Ùˆ Ø´Ø±ÙˆØ¹ â†</span>
+                <span className="font-semibold text-indigo-600">مشاهده و شروع ←</span>
               </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* Ù…ÙˆØ¯Ø§Ù„ ÙˆÛŒØ±Ø§ÛŒØ´ Ú†Ø§Ù„Ø´ */}
+      {/* مودال ویرایش چالش */}
       {editingScenario && (
         <div
           onClick={() => setEditingScenario(null)}
@@ -436,7 +436,7 @@ export default function ChallengesPage() {
             className="w-full max-w-lg bg-white rounded-2xl border border-slate-200 shadow-xl p-6 space-y-4"
           >
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="text-lg font-bold text-slate-900">ÙˆÛŒØ±Ø§ÛŒØ´ Ú†Ø§Ù„Ø´</h3>
+              <h3 className="text-lg font-bold text-slate-900">ویرایش چالش</h3>
               <button
                 type="button"
                 onClick={() => setEditingScenario(null)}
@@ -449,7 +449,7 @@ export default function ChallengesPage() {
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Ø¹Ù†ÙˆØ§Ù† Ú†Ø§Ù„Ø´
+                  عنوان چالش
                 </label>
                 <input
                   type="text"
@@ -463,7 +463,7 @@ export default function ChallengesPage() {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Ø¯Ø³ØªÙ‡â€ŒØ¨Ù†Ø¯ÛŒ
+                    دسته‌بندی
                   </label>
                   <input
                     type="text"
@@ -475,20 +475,20 @@ export default function ChallengesPage() {
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Ø³Ø·Ø­ Ø¯Ø´ÙˆØ§Ø±ÛŒ
+                    سطح دشواری
                   </label>
                   <input
                     type="text"
                     value={editDifficulty}
                     onChange={(e) => setEditDifficulty(e.target.value)}
-                    placeholder="Ù…Ø«Ù„Ø§Ù‹ Ù…ØªÙˆØ³Ø·"
+                    placeholder="مثلاً متوسط"
                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:border-indigo-500"
                   />
                 </div>
 
                 <div>
                   <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Ù…Ø¯Øª (Ø¯Ù‚ÛŒÙ‚Ù‡)
+                    مدت (دقیقه)
                   </label>
                   <input
                     type="number"
@@ -502,7 +502,7 @@ export default function ChallengesPage() {
 
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Ø´Ø±Ø­ Ù…Ø³Ø¦Ù„Ù‡
+                  شرح مسئله
                 </label>
                 <textarea
                   rows={4}
@@ -518,14 +518,14 @@ export default function ChallengesPage() {
                   onClick={() => setEditingScenario(null)}
                   className="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 cursor-pointer"
                 >
-                  Ø§Ù†ØµØ±Ø§Ù
+                  انصراف
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
                   className="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white cursor-pointer"
                 >
-                  {savingEdit ? 'Ø¯Ø± Ø­Ø§Ù„ Ø°Ø®ÛŒØ±Ù‡...' : 'Ø°Ø®ÛŒØ±Ù‡ ØªØºÛŒÛŒØ±Ø§Øª'}
+                  {savingEdit ? 'در حال ذخیره...' : 'ذخیره تغییرات'}
                 </button>
               </div>
             </form>

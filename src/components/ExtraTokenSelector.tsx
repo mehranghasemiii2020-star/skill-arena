@@ -43,21 +43,21 @@ export function ExtraTokenSelector({
             <Coins className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-slate-900">Ø®Ø±ÛŒØ¯ ØªÙˆÚ©Ù† Ø¯Ø¹ÙˆØª Ø§Ø¶Ø§ÙÙ‡</h3>
+            <h3 className="text-base font-bold text-slate-900">خرید توکن دعوت اضافه</h3>
             <p className="text-xs text-slate-500 mt-0.5">
-              Ù‡Ø± ØªÙˆÚ©Ù†: {TOKEN_PRICE_TOMAN.toLocaleString('fa-IR')} ØªÙˆÙ…Ø§Ù†
+              هر توکن: {TOKEN_PRICE_TOMAN.toLocaleString('fa-IR')} تومان
             </p>
           </div>
         </div>
 
         <span className="text-xs font-medium px-3 py-1 rounded-full bg-slate-100 text-slate-700">
-          Ù…ÙˆØ¬ÙˆØ¯ÛŒ ÙØ¹Ù„ÛŒ: {currentExtraTokens.toLocaleString('fa-IR')} ØªÙˆÚ©Ù†
+          موجودی فعلی: {currentExtraTokens.toLocaleString('fa-IR')} توکن
         </span>
       </div>
 
-      {/* Ø§Ù†ØªØ®Ø§Ø¨ Ø³Ø±ÛŒØ¹ ØªØ¹Ø¯Ø§Ø¯ ØªÙˆÚ©Ù† */}
+      {/* انتخاب سریع تعداد توکن */}
       <div className="space-y-2">
-        <span className="block text-xs font-semibold text-slate-700">Ø§Ù†ØªØ®Ø§Ø¨ Ø³Ø±ÛŒØ¹</span>
+        <span className="block text-xs font-semibold text-slate-700">انتخاب سریع</span>
         <div className="grid grid-cols-4 gap-2">
           {QUICK_AMOUNTS.map((preset) => {
             const isSelected = safeCount === preset;
@@ -72,26 +72,26 @@ export function ExtraTokenSelector({
                     : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                 }`}
               >
-                {preset.toLocaleString('fa-IR')} ØªÙˆÚ©Ù†
+                {preset.toLocaleString('fa-IR')} توکن
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* Ú©Ù†ØªØ±Ù„ Ø¯Ø³ØªÛŒ ØªØ¹Ø¯Ø§Ø¯ Ø¨Ø§ + Ùˆ - ÛŒØ§ ØªØ§ÛŒÙ¾ Ù…Ø³ØªÙ‚ÛŒÙ… */}
+      {/* کنترل دستی تعداد با + و - یا تایپ مستقیم */}
       <div className="space-y-2">
         <label
           htmlFor="extra-token-count"
           className="block text-xs font-semibold text-slate-700"
         >
-          ØªØ¹Ø¯Ø§Ø¯ ØªÙˆÚ©Ù† Ø¯Ù„Ø®ÙˆØ§Ù‡
+          تعداد توکن دلخواه
         </label>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => updateCount(safeCount - 1)}
-            aria-label="Ú©Ø§Ù‡Ø´ ØªØ¹Ø¯Ø§Ø¯ ØªÙˆÚ©Ù†"
+            aria-label="کاهش تعداد توکن"
             className="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 transition cursor-pointer"
           >
             <Minus className="w-4 h-4" />
@@ -110,7 +110,7 @@ export function ExtraTokenSelector({
           <button
             type="button"
             onClick={() => updateCount(safeCount + 1)}
-            aria-label="Ø§ÙØ²Ø§ÛŒØ´ ØªØ¹Ø¯Ø§Ø¯ ØªÙˆÚ©Ù†"
+            aria-label="افزایش تعداد توکن"
             className="w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-50 transition cursor-pointer"
           >
             <Plus className="w-4 h-4" />
@@ -118,19 +118,19 @@ export function ExtraTokenSelector({
         </div>
       </div>
 
-      {/* Ø®Ù„Ø§ØµÙ‡ Ù…Ø­Ø§Ø³Ø¨Ù‡ Ù…Ø¨Ù„Øº Ú©Ù„ */}
+      {/* خلاصه محاسبه مبلغ کل */}
       <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-4 flex items-center justify-between gap-4">
         <div className="text-xs text-slate-600 space-y-1">
           <div>
-            ØªØ¹Ø¯Ø§Ø¯ Ø§Ù†ØªØ®Ø§Ø¨â€ŒØ´Ø¯Ù‡: <strong className="text-slate-900">{safeCount.toLocaleString('fa-IR')}</strong> ØªÙˆÚ©Ù†
+            تعداد انتخاب‌شده: <strong className="text-slate-900">{safeCount.toLocaleString('fa-IR')}</strong> توکن
           </div>
-          <div>Ù†Ø±Ø® Ù‡Ø± ØªÙˆÚ©Ù†: {TOKEN_PRICE_TOMAN.toLocaleString('fa-IR')} ØªÙˆÙ…Ø§Ù†</div>
+          <div>نرخ هر توکن: {TOKEN_PRICE_TOMAN.toLocaleString('fa-IR')} تومان</div>
         </div>
 
         <div className="text-left">
-          <span className="block text-[11px] text-slate-500">Ù…Ø¨Ù„Øº Ù‚Ø§Ø¨Ù„ Ù¾Ø±Ø¯Ø§Ø®Øª</span>
+          <span className="block text-[11px] text-slate-500">مبلغ قابل پرداخت</span>
           <span className="text-base font-extrabold text-indigo-600">
-            {totalToman.toLocaleString('fa-IR')} ØªÙˆÙ…Ø§Ù†
+            {totalToman.toLocaleString('fa-IR')} تومان
           </span>
         </div>
       </div>
@@ -141,8 +141,8 @@ export function ExtraTokenSelector({
         className="w-full py-3 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white text-sm font-bold transition cursor-pointer"
       >
         {loading
-          ? 'Ø¯Ø± Ø­Ø§Ù„ Ø§Ù†ØªÙ‚Ø§Ù„ Ø¨Ù‡ Ù¾Ø±Ø¯Ø§Ø®Øª...'
-          : `Ù¾Ø±Ø¯Ø§Ø®Øª ${totalToman.toLocaleString('fa-IR')} ØªÙˆÙ…Ø§Ù†`}
+          ? 'در حال انتقال به پرداخت...'
+          : `پرداخت ${totalToman.toLocaleString('fa-IR')} تومان`}
       </button>
     </form>
   );
