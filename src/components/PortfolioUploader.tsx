@@ -65,7 +65,7 @@ export function PortfolioUploader({
     if (!selectedFiles.length) return;
 
     if (value.length + selectedFiles.length > maxFiles) {
-      setErrorMsg(`حداکثر ${maxFiles} فایل می‌توانید ارسال کنید.`);
+      setErrorMsg(`Ø­Ø¯Ø§Ú©Ø«Ø± ${maxFiles} ÙØ§ÛŒÙ„ Ù…ÛŒâ€ŒØªÙˆØ§Ù†ÛŒØ¯ Ø§Ø±Ø³Ø§Ù„ Ú©Ù†ÛŒØ¯.`);
       return;
     }
 
@@ -80,14 +80,14 @@ export function PortfolioUploader({
           !file.name.toLowerCase().endsWith('.zip')
         ) {
           setErrorMsg(
-            `فرمت فایل «${file.name}» مجاز نیست. فقط PDF، تصویر یا ZIP ارسال کنید.`
+            `ÙØ±Ù…Øª ÙØ§ÛŒÙ„ Â«${file.name}Â» Ù…Ø¬Ø§Ø² Ù†ÛŒØ³Øª. ÙÙ‚Ø· PDFØŒ ØªØµÙˆÛŒØ± ÛŒØ§ ZIP Ø§Ø±Ø³Ø§Ù„ Ú©Ù†ÛŒØ¯.`
           );
           continue;
         }
 
         if (file.size > maxBytes) {
           setErrorMsg(
-            `حجم فایل «${file.name}» بیشتر از ${maxSizeMb} مگابایت است.`
+            `Ø­Ø¬Ù… ÙØ§ÛŒÙ„ Â«${file.name}Â» Ø¨ÛŒØ´ØªØ± Ø§Ø² ${maxSizeMb} Ù…Ú¯Ø§Ø¨Ø§ÛŒØª Ø§Ø³Øª.`
           );
           continue;
         }
@@ -103,7 +103,7 @@ export function PortfolioUploader({
           });
 
         if (error) {
-          setErrorMsg(`خطا در آپلود «${file.name}»: ${error.message}`);
+          setErrorMsg(`Ø®Ø·Ø§ Ø¯Ø± Ø¢Ù¾Ù„ÙˆØ¯ Â«${file.name}Â»: ${error.message}`);
           continue;
         }
 
@@ -130,7 +130,7 @@ export function PortfolioUploader({
       .remove([targetPath]);
 
     if (error) {
-      setErrorMsg(`خطا در حذف فایل: ${error.message}`);
+      setErrorMsg(`Ø®Ø·Ø§ Ø¯Ø± Ø­Ø°Ù ÙØ§ÛŒÙ„: ${error.message}`);
       return;
     }
 
@@ -144,18 +144,18 @@ export function PortfolioUploader({
     >
       <div>
         <h3 className="text-sm font-bold text-slate-800">
-          نمونه کار و فایل پیوست{' '}
+          Ù†Ù…ÙˆÙ†Ù‡ Ú©Ø§Ø± Ùˆ ÙØ§ÛŒÙ„ Ù¾ÛŒÙˆØ³Øª{' '}
           {required ? (
             <span className="text-rose-600">*</span>
           ) : (
             <span className="text-xs font-normal text-slate-500">
-              (اختیاری)
+              (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)
             </span>
           )}
         </h3>
         <p className="text-xs text-slate-600 mt-1">
-          اگر نمونه کار مرتبط (طراحی، گرافیک، فایل خروجی یا ZIP) دارید، حداکثر{' '}
-          {maxFiles} فایل تا {maxSizeMb} مگابایت بارگذاری کنید.
+          Ø§Ú¯Ø± Ù†Ù…ÙˆÙ†Ù‡ Ú©Ø§Ø± Ù…Ø±ØªØ¨Ø· (Ø·Ø±Ø§Ø­ÛŒØŒ Ú¯Ø±Ø§ÙÛŒÚ©ØŒ ÙØ§ÛŒÙ„ Ø®Ø±ÙˆØ¬ÛŒ ÛŒØ§ ZIP) Ø¯Ø§Ø±ÛŒØ¯ØŒ Ø­Ø¯Ø§Ú©Ø«Ø±{' '}
+          {maxFiles} ÙØ§ÛŒÙ„ ØªØ§ {maxSizeMb} Ù…Ú¯Ø§Ø¨Ø§ÛŒØª Ø¨Ø§Ø±Ú¯Ø°Ø§Ø±ÛŒ Ú©Ù†ÛŒØ¯.
         </p>
       </div>
 
@@ -163,8 +163,8 @@ export function PortfolioUploader({
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-slate-400 bg-white px-4 py-2.5 text-xs font-medium text-slate-700 hover:bg-slate-100 transition">
           <span>
             {uploading
-              ? 'در حال آپلود فایل...'
-              : 'انتخاب فایل (PDF, PNG, JPG, WEBP, ZIP)'}
+              ? 'Ø¯Ø± Ø­Ø§Ù„ Ø¢Ù¾Ù„ÙˆØ¯ ÙØ§ÛŒÙ„...'
+              : 'Ø§Ù†ØªØ®Ø§Ø¨ ÙØ§ÛŒÙ„ (PDF, PNG, JPG, WEBP, ZIP)'}
           </span>
           <input
             type="file"
@@ -198,7 +198,7 @@ export function PortfolioUploader({
                 onClick={() => handleRemoveFile(file.path)}
                 className="text-rose-600 hover:underline mr-3 shrink-0"
               >
-                حذف
+                Ø­Ø°Ù
               </button>
             </li>
           ))}
@@ -208,7 +208,7 @@ export function PortfolioUploader({
       <div className="grid grid-cols-1 gap-3">
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">
-            لینک نمونه کار آنلاین (Behance / Dribbble / GitHub - اختیاری)
+            Ù„ÛŒÙ†Ú© Ù†Ù…ÙˆÙ†Ù‡ Ú©Ø§Ø± Ø¢Ù†Ù„Ø§ÛŒÙ† (Behance / Dribbble / GitHub - Ø§Ø®ØªÛŒØ§Ø±ÛŒ)
           </label>
           <input
             type="url"
@@ -222,11 +222,11 @@ export function PortfolioUploader({
 
         <div>
           <label className="block text-xs font-medium text-slate-700 mb-1">
-            توضیح کوتاه درباره نمونه کار (اختیاری)
+            ØªÙˆØ¶ÛŒØ­ Ú©ÙˆØªØ§Ù‡ Ø¯Ø±Ø¨Ø§Ø±Ù‡ Ù†Ù…ÙˆÙ†Ù‡ Ú©Ø§Ø± (Ø§Ø®ØªÛŒØ§Ø±ÛŒ)
           </label>
           <textarea
             rows={2}
-            placeholder="مثلاً توضیح درباره ابزار طراحی، سبک کار یا نکات فایل..."
+            placeholder="Ù…Ø«Ù„Ø§Ù‹ ØªÙˆØ¶ÛŒØ­ Ø¯Ø±Ø¨Ø§Ø±Ù‡ Ø§Ø¨Ø²Ø§Ø± Ø·Ø±Ø§Ø­ÛŒØŒ Ø³Ø¨Ú© Ú©Ø§Ø± ÛŒØ§ Ù†Ú©Ø§Øª ÙØ§ÛŒÙ„..."
             value={portfolioNote}
             onChange={(e) => onPortfolioNoteChange(e.target.value)}
             className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs text-slate-800"

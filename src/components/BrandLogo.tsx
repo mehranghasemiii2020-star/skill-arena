@@ -32,7 +32,7 @@ export function BrandLogo({ href = '/challenges', subtitle }: BrandLogoProps) {
 
       <div className="flex flex-col leading-tight">
         <span className="text-lg font-extrabold text-slate-900 group-hover:text-indigo-700 transition">
-          مهارت‌بان
+          Ù…Ù‡Ø§Ø±Øªâ€ŒØ¨Ø§Ù†
         </span>
         {subtitle && (
           <span className="text-[11px] font-medium text-slate-500">

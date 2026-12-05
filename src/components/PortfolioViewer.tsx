@@ -68,7 +68,7 @@ export function PortfolioViewer({
       className="rounded-2xl border border-slate-200 bg-white p-4 space-y-3"
     >
       <h4 className="text-sm font-bold text-slate-800">
-        نمونه کار ارسال‌شده توسط کارجو
+        Ù†Ù…ÙˆÙ†Ù‡ Ú©Ø§Ø± Ø§Ø±Ø³Ø§Ù„â€ŒØ´Ø¯Ù‡ ØªÙˆØ³Ø· Ú©Ø§Ø±Ø¬Ùˆ
       </h4>
 
       {portfolioNote && (
@@ -79,7 +79,7 @@ export function PortfolioViewer({
 
       {portfolioLink && (
         <div className="text-xs">
-          <span className="text-slate-500 ml-1">لینک نمونه کار:</span>
+          <span className="text-slate-500 ml-1">Ù„ÛŒÙ†Ú© Ù†Ù…ÙˆÙ†Ù‡ Ú©Ø§Ø±:</span>
           <a
             href={portfolioLink}
             target="_blank"
@@ -109,11 +109,11 @@ export function PortfolioViewer({
                   rel="noopener noreferrer"
                   className="text-emerald-700 font-medium hover:underline mr-3 shrink-0"
                 >
-                  مشاهده / دانلود
+                  Ù…Ø´Ø§Ù‡Ø¯Ù‡ / Ø¯Ø§Ù†Ù„ÙˆØ¯
                 </a>
               ) : (
                 <span className="text-slate-400 mr-3 shrink-0">
-                  لینک نامعتبر
+                  Ù„ÛŒÙ†Ú© Ù†Ø§Ù…Ø¹ØªØ¨Ø±
                 </span>
               )}
             </li>

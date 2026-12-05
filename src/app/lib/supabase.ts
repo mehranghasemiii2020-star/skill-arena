@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 import { createBrowserClient } from '@supabase/ssr';
 
 export function createClient() {
@@ -7,24 +6,9 @@ export function createClient() {
 
   if (!url || !anonKey) {
     throw new Error(
-      'کلیدهای NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_ANON_KEY در فایل .env.local تنظیم نشده‌اند.'
+      'Ú©Ù„ÛŒØ¯Ù‡Ø§ÛŒ NEXT_PUBLIC_SUPABASE_URL Ùˆ NEXT_PUBLIC_SUPABASE_ANON_KEY Ø¯Ø± ÙØ§ÛŒÙ„ .env.local ØªÙ†Ø¸ÛŒÙ… Ù†Ø´Ø¯Ù‡â€ŒØ§Ù†Ø¯.'
     );
   }
 
   return createBrowserClient(url, anonKey);
-=======
-import { createBrowserClient } from '@supabase/ssr';
-
-export function createClient() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-
-  if (!url || !anonKey) {
-    throw new Error(
-      'کلیدهای NEXT_PUBLIC_SUPABASE_URL و NEXT_PUBLIC_SUPABASE_ANON_KEY در فایل .env.local تنظیم نشده‌اند.'
-    );
-  }
-
-  return createBrowserClient(url, anonKey);
->>>>>>> 485f749d0654fce5897d5af2782a18867abc169a
 }
