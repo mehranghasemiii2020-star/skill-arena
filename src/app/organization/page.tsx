@@ -158,11 +158,25 @@ export default function OrganizationPage() {
     let active = true;
 
     async function loadScenariosAndInvites() {
+      if (!effectiveOrgId) {
+        if (active) {
+          setScenarios([]);
+          setSelectedScenarioId('');
+          setInvitations([]);
+        }
+        return;
+      }
+
       const [{ data: scData }, { data: invData }] = await Promise.all([
-        supabase.from('scenarios').select('id, title, category').order('title'),
+        supabase
+          .from('scenarios')
+          .select('id, title, category')
+          .eq('organization_id', effectiveOrgId)
+          .order('title'),
         supabase
           .from('challenge_invitations')
           .select('id, token, scenario_id, candidate_email, created_at, expires_at')
+          .eq('organization_id', effectiveOrgId)
           .order('created_at', { ascending: false }),
       ]);
 
@@ -170,9 +184,9 @@ export default function OrganizationPage() {
 
       const scList = (scData as ScenarioOption[]) || [];
       setScenarios(scList);
-      if (scList.length > 0) {
-        setSelectedScenarioId((prev) => prev || scList[0].id);
-      }
+      setSelectedScenarioId((prev) =>
+        scList.some((s) => s.id === prev) ? prev : scList[0]?.id || ''
+      );
 
       setInvitations((invData as InvitationRow[]) || []);
     }
@@ -182,7 +196,7 @@ export default function OrganizationPage() {
     return () => {
       active = false;
     };
-  }, [isReviewer, roleLoading, supabase]);
+  }, [effectiveOrgId, isReviewer, roleLoading, supabase]);
 
   const validateAndSetLogo = (
     file: File | undefined,
