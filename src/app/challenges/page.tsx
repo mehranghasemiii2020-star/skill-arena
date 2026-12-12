@@ -61,7 +61,7 @@ function extractScenarioMeta(scenarios: RawCandidateInvitation['scenarios']) {
 export default function ChallengesPage() {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const { role, isReviewer, loading: roleLoading } = useUserRole();
+  const { role, organizationId, isReviewer, loading: roleLoading } = useUserRole();
 
   const canManageScenarios = Boolean(
     isReviewer || role === 'company' || role === 'admin'
@@ -99,12 +99,26 @@ export default function ChallengesPage() {
     }
 
     if (canManageScenarios) {
-      const { data, error } = await supabase
+      // اگر ادمین کل بدون سازمان است همه را ببیند؛ در غیر این صورت فقط چالش‌های همان سازمان را واکشی کند
+      const isGlobalAdminWithoutOrg = role === 'admin' && !organizationId;
+
+      if (!isGlobalAdminWithoutOrg && !organizationId) {
+        setScenarios([]);
+        setLoading(false);
+        return;
+      }
+
+      let query = supabase
         .from('scenarios')
         .select(
           'id, title, category, difficulty, duration_minutes, problem_statement, organization_id'
-        )
-        .order('title', { ascending: true });
+        );
+
+      if (!isGlobalAdminWithoutOrg && organizationId) {
+        query = query.eq('organization_id', organizationId);
+      }
+
+      const { data, error } = await query.order('title', { ascending: true });
 
       setLoading(false);
       if (error) {
@@ -163,7 +177,7 @@ export default function ChallengesPage() {
     );
 
     setCandidateChallenges(formatted);
-  }, [canManageScenarios, router, supabase]);
+  }, [canManageScenarios, organizationId, role, router, supabase]);
 
   useEffect(() => {
     if (roleLoading) return;
@@ -350,7 +364,7 @@ export default function ChallengesPage() {
       {/* نمای مدیر/سازمان/داور: مدیریت سناریوها */}
       {!loading && !roleLoading && !errorMsg && canManageScenarios && scenarios.length === 0 && (
         <div className="p-8 text-center bg-white rounded-2xl border border-slate-200 text-slate-500 text-sm space-y-3">
-          <p>هیچ سناریویی در دیتابیس ثبت نشده است.</p>
+          <p>هیچ سناریویی برای این سازمان ثبت نشده است.</p>
           <button
             type="button"
             onClick={() => router.push('/challenges/new')}
