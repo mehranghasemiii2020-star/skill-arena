@@ -352,13 +352,18 @@ export default function ChallengesPage() {
 
   // State مربوط به حذف چالش
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [nowDate, setNowDate] = useState<Date | null>(null);
+
+  useEffect(() => {
+    setNowDate(new Date());
+  }, []);
 
   const jalaliYears = useMemo(() => {
-    const now = new Date();
+    if (!nowDate) return [];
     const currentJy = gregorianToJalali(
-      now.getFullYear(),
-      now.getMonth() + 1,
-      now.getDate()
+      nowDate.getFullYear(),
+      nowDate.getMonth() + 1,
+      nowDate.getDate()
     ).jy;
     const minJy = currentJy - 90;
     const maxJy = currentJy - 14;
@@ -367,7 +372,7 @@ export default function ChallengesPage() {
       list.push(y);
     }
     return list;
-  }, []);
+  }, [nowDate]);
 
   const availableDays = useMemo(() => {
     const jy = Number(birthYear) || 1378;
