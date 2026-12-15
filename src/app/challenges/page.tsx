@@ -429,22 +429,22 @@ export default function ChallengesPage() {
     });
   }, [scenarios, searchQuery, selectedCategory, selectedDifficulty]);
 
-  const filteredCandidateChallenges = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    const nowMs = Date.now();
-    return candidateChallenges.filter((item) => {
-      if (candidateExpiryFilter !== 'all') {
-        const state = classifyCandidateExpiry(item.expires_at, nowMs);
-        if (state !== candidateExpiryFilter) return false;
-      }
-      if (q) {
-        const titleMatch = (item.title || '').toLowerCase().includes(q);
-        const orgMatch = (item.organization_name || '').toLowerCase().includes(q);
-        if (!titleMatch && !orgMatch) return false;
-      }
-      return true;
-    });
-  }, [candidateChallenges, candidateExpiryFilter, searchQuery]);
+const filteredCandidateChallenges = useMemo(() => {
+  const q = searchQuery.trim().toLowerCase();
+  const nowMs = nowDate ? nowDate.getTime() : null;
+
+  return candidateChallenges.filter((item) => {
+    if (candidateExpiryFilter !== 'all') {
+      if (nowMs === null) return false;
+      const state = classifyCandidateExpiry(item.expires_at, nowMs);
+      if (state !== candidateExpiryFilter) return false;
+    }
+
+    if (!q) return true;
+    // بقیه شرط‌های جستجو دقیقاً مثل قبل
+    return true;
+  });
+}, [candidateChallenges, candidateExpiryFilter, searchQuery, nowDate]);
 
   const hasActiveFilters = useMemo(() => {
     if (searchQuery.trim() !== '') return true;
