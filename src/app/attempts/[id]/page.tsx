@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { useParams, useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Suspense, useEffect, useMemo, useState } from 'react';
+import { useParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase';
 import {
   ArrowRight,
@@ -11,6 +12,8 @@ import {
   FileText,
   MessageSquareQuote,
 } from 'lucide-react';
+
+export const dynamic = 'force-dynamic';
 
 interface AttemptDetail {
   id: string;
@@ -34,10 +37,9 @@ interface EvaluationRecord {
   created_at: string | null;
 }
 
-export default function AttemptDetailsPage() {
+function AttemptDetailsContent() {
   const params = useParams<{ id: string }>();
   const attemptId = params?.id ?? '';
-  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
   const [loading, setLoading] = useState(true);
@@ -188,14 +190,13 @@ export default function AttemptDetailsPage() {
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => router.push('/dashboard')}
+        <Link
+          href="/dashboard"
           className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition cursor-pointer"
         >
           <ArrowRight className="w-4 h-4" />
           <span>بازگشت به داشبورد</span>
-        </button>
+        </Link>
       </div>
 
       {errorMsg && (
@@ -312,5 +313,19 @@ export default function AttemptDetailsPage() {
         </>
       )}
     </div>
+  );
+}
+
+export default function AttemptDetailsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center text-slate-600 text-sm">
+          در حال بارگذاری جزئیات ارزیابی...
+        </div>
+      }
+    >
+      <AttemptDetailsContent />
+    </Suspense>
   );
 }
