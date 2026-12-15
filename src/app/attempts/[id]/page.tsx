@@ -13,8 +13,6 @@ import {
   MessageSquareQuote,
 } from 'lucide-react';
 
-export const dynamic = 'force-dynamic';
-
 interface AttemptDetail {
   id: string;
   scenario_id: string;
