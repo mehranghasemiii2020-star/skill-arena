@@ -11,10 +11,12 @@ import {
   CheckCircle2,
   ListChecks,
   Briefcase,
+  AlertTriangle,
 } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
+import { useOrganizationQuota } from '@/hooks/useOrganizationQuota';
 import { LogoutButton } from '@/components/LogoutButton';
-import { JOB_ROLES } from '@/data/jobRoles';
+import { JOB_ROLES, type JobRoleOption } from '@/data/jobRoles';
 
 interface DraftCriterion {
   id: string;
@@ -23,11 +25,23 @@ interface DraftCriterion {
   guide_text: string;
 }
 
+interface DbJobCategoryRow {
+  id: string;
+  slug: string | null;
+  title: string;
+  default_category: string | null;
+  suggest_portfolio: boolean | null;
+  is_active: boolean;
+  sort_order: number;
+}
+
 export default function NewChallengePage() {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const { isReviewer, loading: roleLoading } = useUserRole();
+  const { isReviewer, organizationId, loading: roleLoading } = useUserRole();
+  const quota = useOrganizationQuota(organizationId);
 
+  const [jobRoles, setJobRoles] = useState<JobRoleOption[]>(JOB_ROLES);
   const [selectedRoleKey, setSelectedRoleKey] = useState<string>('');
   const [customRoleTitle, setCustomRoleTitle] = useState<string>('');
 
@@ -64,6 +78,46 @@ export default function NewChallengePage() {
     }
   }, [isReviewer, roleLoading, router]);
 
+  useEffect(() => {
+    let active = true;
+
+    async function loadJobCategories() {
+      try {
+        const { data, error } = await supabase
+          .from('job_categories')
+          .select('id, slug, title, default_category, suggest_portfolio, is_active, sort_order')
+          .eq('is_active', true)
+          .order('sort_order', { ascending: true })
+          .order('title', { ascending: true });
+
+        if (!active) return;
+
+        if (error || !data || data.length === 0) {
+          setJobRoles(JOB_ROLES);
+          return;
+        }
+
+        const mapped: JobRoleOption[] = (data as DbJobCategoryRow[]).map((row) => ({
+          value: row.slug?.trim() || row.id,
+          label: row.title,
+          defaultCategory: row.default_category?.trim() || 'عمومی',
+          suggestPortfolio: Boolean(row.suggest_portfolio),
+        }));
+
+        setJobRoles(mapped);
+      } catch {
+        if (active) {
+          setJobRoles(JOB_ROLES);
+        }
+      }
+    }
+
+    loadJobCategories();
+    return () => {
+      active = false;
+    };
+  }, [supabase]);
+
   const totalMaxScore = useMemo(() => {
     return criteria.reduce((sum, item) => sum + (Number(item.max_score) || 0), 0);
   }, [criteria]);
@@ -72,8 +126,8 @@ export default function NewChallengePage() {
     if (selectedRoleKey === 'other') {
       return customRoleTitle.trim();
     }
-    return JOB_ROLES.find((r) => r.value === selectedRoleKey)?.label ?? '';
-  }, [selectedRoleKey, customRoleTitle]);
+    return jobRoles.find((r) => r.value === selectedRoleKey)?.label ?? '';
+  }, [selectedRoleKey, customRoleTitle, jobRoles]);
 
   const handleRoleChange = (nextKey: string) => {
     setSelectedRoleKey(nextKey);
@@ -82,7 +136,7 @@ export default function NewChallengePage() {
       setCustomRoleTitle('');
     }
 
-    const matched = JOB_ROLES.find((r) => r.value === nextKey);
+    const matched = jobRoles.find((r) => r.value === nextKey);
     if (matched && nextKey !== 'other') {
       setCategory(matched.defaultCategory);
       if (matched.suggestPortfolio) {
@@ -131,6 +185,13 @@ export default function NewChallengePage() {
 
     setErrorMsg(null);
 
+    if (organizationId && quota.isQuotaExceeded) {
+      setErrorMsg(
+        `سقف سهمیه ماهانه سازمان تمام شده است (${quota.usedThisMonth} از ${quota.monthlyLimit}). برای ساخت چالش جدید، سقف را افزایش دهید یا توکن اضافه شارژ کنید.`
+      );
+      return;
+    }
+
     if (!selectedRoleKey) {
       setErrorMsg('لطفاً شغل هدف را از منوی کشویی انتخاب کنید.');
       return;
@@ -166,6 +227,30 @@ export default function NewChallengePage() {
     setSaving(true);
 
     try {
+      // بررسی تازه سهمیه دقیقاً قبل از ثبت چالش در دیتابیس
+      if (organizationId) {
+        const [{ data: freshOrg }, { data: freshUsage }] = await Promise.all([
+          supabase
+            .from('organizations')
+            .select('monthly_assessment_limit')
+            .eq('id', organizationId)
+            .maybeSingle(),
+          supabase.rpc('get_org_monthly_usage', { target_org_id: organizationId }),
+        ]);
+
+        const freshLimit = Number(freshOrg?.monthly_assessment_limit ?? quota.monthlyLimit) || 0;
+        const freshUsed = Number(freshUsage ?? quota.usedThisMonth) || 0;
+
+        if (freshUsed >= freshLimit) {
+          await quota.refreshQuota();
+          setErrorMsg(
+            `سقف سهمیه ماهانه سازمان تمام شده است (${freshUsed} از ${freshLimit}). امکان ساخت چالش جدید وجود ندارد.`
+          );
+          setSaving(false);
+          return;
+        }
+      }
+
       const { data: createdScenario, error: scenarioErr } = await supabase
         .from('scenarios')
         .insert({
@@ -202,6 +287,10 @@ export default function NewChallengePage() {
         throw new Error(criteriaErr.message);
       }
 
+      if (organizationId) {
+        await quota.refreshQuota();
+      }
+
       router.replace(`/challenges/${createdScenario.id}`);
       router.refresh();
     } catch (err: unknown) {
@@ -222,6 +311,8 @@ export default function NewChallengePage() {
   if (!isReviewer) {
     return null;
   }
+
+  const isSubmitBlocked = saving || quota.loading || (Boolean(organizationId) && quota.isQuotaExceeded);
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
@@ -250,6 +341,18 @@ export default function NewChallengePage() {
         </div>
       </div>
 
+      {organizationId && !quota.loading && quota.isQuotaExceeded && (
+        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 flex items-start gap-3 text-sm">
+          <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-bold">سقف سهمیه سازمان تمام شده است</p>
+            <p className="text-xs text-amber-800">
+              مصرف ثبت‌شده: {quota.usedThisMonth} از سقف {quota.monthlyLimit} (باقی‌مانده: {quota.remaining}). تا زمان افزایش سقف یا شارژ سهمیه، امکان ثبت چالش جدید وجود ندارد.
+            </p>
+          </div>
+        </div>
+      )}
+
       <form onSubmit={handleSubmit} className="space-y-6">
         <section className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
           <div className="flex items-center gap-2">
@@ -269,7 +372,7 @@ export default function NewChallengePage() {
                 className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 bg-white text-sm text-slate-800"
               >
                 <option value="">انتخاب کنید...</option>
-                {JOB_ROLES.map((role) => (
+                {jobRoles.map((role) => (
                   <option key={role.value} value={role.value}>
                     {role.label}
                   </option>
@@ -503,7 +606,7 @@ export default function NewChallengePage() {
 
         <button
           type="submit"
-          disabled={saving}
+          disabled={isSubmitBlocked}
           className="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-3 rounded-xl inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           <CheckCircle2 className="w-4 h-4" />

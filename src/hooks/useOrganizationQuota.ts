@@ -10,6 +10,7 @@ export interface OrganizationQuota {
   organizationName: string | null;
   planTier: PlanTier;
   monthlyLimit: number;
+  extraTokensBalance: number;
   usedThisMonth: number;
   remaining: number;
   isQuotaExceeded: boolean;
@@ -34,6 +35,7 @@ export function useOrganizationQuota(organizationId: string | null): Organizatio
   const [organizationName, setOrganizationName] = useState<string | null>(null);
   const [planTier, setPlanTier] = useState<PlanTier>('free');
   const [monthlyLimit, setMonthlyLimit] = useState<number>(10);
+  const [extraTokensBalance, setExtraTokensBalance] = useState<number>(0);
   const [usedThisMonth, setUsedThisMonth] = useState<number>(0);
   const [loading, setLoading] = useState<boolean>(true);
 
@@ -43,6 +45,7 @@ export function useOrganizationQuota(organizationId: string | null): Organizatio
         setOrganizationName(null);
         setPlanTier('free');
         setMonthlyLimit(10);
+        setExtraTokensBalance(0);
         setUsedThisMonth(0);
         setLoading(false);
         return;
@@ -53,7 +56,7 @@ export function useOrganizationQuota(organizationId: string | null): Organizatio
       const [{ data: orgData }, { data: usageCount }] = await Promise.all([
         supabase
           .from('organizations')
-          .select('name, plan_tier, monthly_assessment_limit')
+          .select('name, plan_tier, monthly_assessment_limit, extra_tokens_balance')
           .eq('id', organizationId)
           .maybeSingle(),
         supabase.rpc('get_org_monthly_usage', { target_org_id: organizationId }),
@@ -62,10 +65,31 @@ export function useOrganizationQuota(organizationId: string | null): Organizatio
       if (orgData) {
         setOrganizationName(orgData.name || null);
         setPlanTier((orgData.plan_tier as PlanTier) || 'free');
-        setMonthlyLimit(Number(orgData.monthly_assessment_limit) || 10);
+
+        const parsedLimit =
+          orgData.monthly_assessment_limit !== null &&
+          orgData.monthly_assessment_limit !== undefined &&
+          !Number.isNaN(Number(orgData.monthly_assessment_limit))
+            ? Number(orgData.monthly_assessment_limit)
+            : 10;
+
+        const parsedExtra =
+          orgData.extra_tokens_balance !== null &&
+          orgData.extra_tokens_balance !== undefined &&
+          !Number.isNaN(Number(orgData.extra_tokens_balance))
+            ? Math.max(0, Number(orgData.extra_tokens_balance))
+            : 0;
+
+        setMonthlyLimit(Math.max(0, parsedLimit));
+        setExtraTokensBalance(parsedExtra);
       }
 
-      setUsedThisMonth(Number(usageCount) || 0);
+      const parsedUsed =
+        usageCount !== null && usageCount !== undefined && !Number.isNaN(Number(usageCount))
+          ? Math.max(0, Number(usageCount))
+          : 0;
+
+      setUsedThisMonth(parsedUsed);
       setLoading(false);
     };
   }, [organizationId, supabase]);
@@ -80,14 +104,16 @@ export function useOrganizationQuota(organizationId: string | null): Organizatio
     };
   }, [loadQuota]);
 
-  const remaining = Math.max(0, monthlyLimit - usedThisMonth);
-  const isQuotaExceeded = Boolean(organizationId) && usedThisMonth >= monthlyLimit;
+  const monthlyRemaining = Math.max(0, monthlyLimit - usedThisMonth);
+  const remaining = monthlyRemaining + extraTokensBalance;
+  const isQuotaExceeded = Boolean(organizationId) && remaining <= 0;
 
   return {
     organizationId,
     organizationName,
     planTier,
     monthlyLimit,
+    extraTokensBalance,
     usedThisMonth,
     remaining,
     isQuotaExceeded,

@@ -6,11 +6,14 @@ import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
   Award,
+  BarChart3,
   Building2,
   ClipboardList,
   Clock,
+  Eye,
   Plus,
   Trophy,
+  User,
 } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
 import { LogoutButton } from '@/components/LogoutButton';
@@ -36,15 +39,48 @@ interface OrganizationInfo {
 export default function DashboardPage() {
   const supabase = useMemo(() => createClient(), []);
   const router = useRouter();
-  const { userEmail, organizationId, isReviewer, loading: roleLoading } = useUserRole();
+  const { userId, userEmail, organizationId, isReviewer, loading: roleLoading } = useUserRole();
 
+  const [fullName, setFullName] = useState<string>('');
   const [organization, setOrganization] = useState<OrganizationInfo | null>(null);
   const [attempts, setAttempts] = useState<AttemptItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!organizationId) {
+    if (!userId) {
+      setFullName('');
+      return;
+    }
+
+    let active = true;
+
+    async function loadUserName() {
+      const { data: userRow } = await supabase
+        .from('users')
+        .select('full_name')
+        .eq('id', userId)
+        .maybeSingle();
+
+      if (!active) return;
+
+      const resolvedName =
+        typeof userRow?.full_name === 'string' && userRow.full_name.trim()
+          ? userRow.full_name.trim()
+          : '';
+
+      setFullName(resolvedName);
+    }
+
+    loadUserName();
+
+    return () => {
+      active = false;
+    };
+  }, [userId, supabase]);
+
+  useEffect(() => {
+    if (!organizationId || !isReviewer) {
       setOrganization(null);
       return;
     }
@@ -70,13 +106,15 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [organizationId, supabase]);
+  }, [organizationId, isReviewer, supabase]);
 
   useEffect(() => {
     if (roleLoading) return;
 
-    if (!isReviewer) {
-      router.replace('/challenges');
+    if (!isReviewer && !userId) {
+      setAttempts([]);
+      setErrorMsg(null);
+      setLoading(false);
       return;
     }
 
@@ -86,7 +124,7 @@ export default function DashboardPage() {
       setLoading(true);
       setErrorMsg(null);
 
-      const { data, error } = await supabase
+      let query = supabase
         .from('attempts')
         .select(
           `
@@ -104,6 +142,12 @@ export default function DashboardPage() {
         )
         .in('status', ['submitted', 'evaluated'])
         .order('submitted_at', { ascending: false });
+
+      if (!isReviewer && userId) {
+        query = query.eq('candidate_id', userId);
+      }
+
+      const { data, error } = await query;
 
       if (!active) return;
 
@@ -143,9 +187,36 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [isReviewer, roleLoading, supabase, router]);
+  }, [isReviewer, roleLoading, userId, supabase]);
 
-  if (roleLoading || !isReviewer) {
+  const stats = useMemo(() => {
+    const total = attempts.length;
+    const evaluatedList = attempts.filter((item) => item.status === 'evaluated');
+    const evaluatedCount = evaluatedList.length;
+    const pendingCount = attempts.filter((item) => item.status !== 'evaluated').length;
+
+    const scoredItems = evaluatedList.filter(
+      (item) => item.total_score !== null && !Number.isNaN(item.total_score)
+    );
+    const avgScore =
+      scoredItems.length > 0
+        ? Number(
+            (
+              scoredItems.reduce((sum, item) => sum + (item.total_score ?? 0), 0) /
+              scoredItems.length
+            ).toFixed(1)
+          )
+        : null;
+
+    return {
+      total,
+      evaluatedCount,
+      pendingCount,
+      avgScore,
+    };
+  }, [attempts]);
+
+  if (roleLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center text-slate-600 text-sm">
         در حال بارگذاری داشبورد...
@@ -153,63 +224,87 @@ export default function DashboardPage() {
     );
   }
 
+  const displayUserName = fullName || userEmail || 'کاربر';
+
   return (
     <div className="max-w-5xl mx-auto p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">داشبورد ارزیابی و داوری</h1>
-          <p className="text-sm text-slate-500 mt-0.5">
-            مدیریت پاسخ‌های ارسال‌شده، بررسی وضعیت ارزیابی و دسترسی به چالش‌ها
+          <h1 className="text-2xl font-bold text-slate-900">
+            {isReviewer ? 'داشبورد ارزیابی و داوری' : 'داشبورد کارجو و نتایج ارزیابی'}
+          </h1>
+          <p className="text-sm text-slate-500 mt-2 leading-relaxed">
+            {isReviewer
+              ? 'مدیریت پاسخ‌های ارسال‌شده، بررسی وضعیت ارزیابی و دسترسی به چالش‌ها'
+              : 'مشاهده وضعیت چالش‌های ارسال‌شده، نمرات و نتایج ارزیابی شما'}
           </p>
         </div>
 
-        {organization?.name && (
-          <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-200 shadow-2xs">
-            <span className="text-xl sm:text-2xl font-extrabold text-indigo-700">
-              {organization.name}
-            </span>
-            {organization.logo_url ? (
-              <img
-                src={organization.logo_url}
-                alt={organization.name}
-                className="w-11 h-11 rounded-xl object-contain bg-slate-50 border border-slate-200 p-1 shrink-0"
-              />
-            ) : (
-              <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-extrabold flex items-center justify-center text-base shrink-0">
-                {organization.name.slice(0, 1)}
+        <div className="flex flex-wrap items-center gap-3">
+          {isReviewer && organization?.name && (
+            <div className="flex items-center gap-3 bg-white px-4 py-2.5 rounded-2xl border border-slate-200 shadow-2xs">
+              <span className="text-xl sm:text-2xl font-extrabold text-indigo-700">
+                {organization.name}
+              </span>
+              {organization.logo_url ? (
+                <img
+                  src={organization.logo_url}
+                  alt={organization.name}
+                  className="w-11 h-11 rounded-xl object-contain bg-slate-50 border border-slate-200 p-1 shrink-0"
+                />
+              ) : (
+                <div className="w-11 h-11 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 font-extrabold flex items-center justify-center text-base shrink-0">
+                  {organization.name.slice(0, 1)}
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="flex items-center gap-2.5 bg-white px-4 py-2.5 rounded-2xl border border-slate-200 shadow-2xs">
+            <div className="w-9 h-9 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 flex items-center justify-center shrink-0">
+              <User className="w-4 h-4" />
+            </div>
+            <div className="text-right">
+              <div className="text-sm font-bold text-slate-900">{displayUserName}</div>
+              <div className="text-[11px] text-slate-500">
+                {isReviewer ? 'حساب شرکت / داور' : 'حساب کارجو'}
               </div>
-            )}
+            </div>
           </div>
-        )}
+        </div>
       </div>
 
       <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          onClick={() => router.push('/organization')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition cursor-pointer"
-        >
-          <Building2 className="w-4 h-4 text-indigo-600" />
-          <span>سازمان و پلن‌ها</span>
-        </button>
+        {isReviewer && (
+          <>
+            <button
+              type="button"
+              onClick={() => router.push('/organization')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 transition cursor-pointer"
+            >
+              <Building2 className="w-4 h-4 text-indigo-600" />
+              <span>سازمان و پلن‌ها</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() => router.push('/leaderboard')}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition cursor-pointer"
-        >
-          <Trophy className="w-4 h-4 text-amber-600" />
-          <span>مقایسه کارجوها</span>
-        </button>
+            <button
+              type="button"
+              onClick={() => router.push('/leaderboard')}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 transition cursor-pointer"
+            >
+              <Trophy className="w-4 h-4 text-amber-600" />
+              <span>مقایسه کارجوها</span>
+            </button>
 
-        <button
-          type="button"
-          onClick={() => router.push('/challenges/new')}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
-        >
-          <Plus className="w-4 h-4" />
-          <span>ساخت چالش جدید</span>
-        </button>
+            <button
+              type="button"
+              onClick={() => router.push('/challenges/new')}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>ساخت چالش جدید</span>
+            </button>
+          </>
+        )}
 
         <button
           type="button"
@@ -223,13 +318,75 @@ export default function DashboardPage() {
         <LogoutButton />
       </div>
 
+      {!errorMsg && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 font-medium">
+                {isReviewer ? 'کل پاسخ‌ها' : 'چالش‌های ارسال‌شده'}
+              </p>
+              <p className="text-xl font-extrabold text-slate-900 mt-1">
+                {loading ? '—' : stats.total}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <ClipboardList className="w-5 h-5" />
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 font-medium">ارزیابی‌شده</p>
+              <p className="text-xl font-extrabold text-emerald-700 mt-1">
+                {loading ? '—' : stats.evaluatedCount}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 font-medium">در انتظار داوری</p>
+              <p className="text-xl font-extrabold text-amber-700 mt-1">
+                {loading ? '—' : stats.pendingCount}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <Clock className="w-5 h-5" />
+            </div>
+          </div>
+
+          <div className="bg-white rounded-2xl p-4 border border-slate-200 shadow-2xs flex items-center justify-between">
+            <div>
+              <p className="text-xs text-slate-500 font-medium">میانگین نمرات</p>
+              <p className="text-xl font-extrabold text-indigo-700 mt-1">
+                {loading ? '—' : stats.avgScore !== null ? stats.avgScore : '—'}
+              </p>
+            </div>
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+              <BarChart3 className="w-5 h-5" />
+            </div>
+          </div>
+        </div>
+      )}
+
       <section className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2.5">
             <ClipboardList className="w-5 h-5 text-indigo-600" />
-            <h2 className="text-base font-bold text-slate-900">پاسخ‌های ارسال‌شده کارجوها</h2>
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-semibold">
-              حساب شرکت / داور
+            <h2 className="text-base font-bold text-slate-900">
+              {isReviewer ? 'پاسخ‌های ارسال‌شده کارجوها' : 'چالش‌ها و پاسخ‌های من'}
+            </h2>
+            <span
+              className={`text-xs px-2.5 py-0.5 rounded-full font-semibold ${
+                isReviewer
+                  ? 'bg-indigo-50 text-indigo-700'
+                  : 'bg-emerald-50 text-emerald-700'
+              }`}
+            >
+              {isReviewer ? 'حساب شرکت / داور' : 'حساب کارجو'}
             </span>
           </div>
 
@@ -253,7 +410,9 @@ export default function DashboardPage() {
 
         {!loading && !errorMsg && attempts.length === 0 && (
           <div className="py-8 text-center text-sm text-slate-500">
-            هنوز هیچ پاسخی توسط کارجوها ارسال نشده است.
+            {isReviewer
+              ? 'هنوز هیچ پاسخی توسط کارجوها ارسال نشده است.'
+              : 'هنوز هیچ چالشی توسط شما ارسال نشده است.'}
           </div>
         )}
 
@@ -299,13 +458,29 @@ export default function DashboardPage() {
                     </div>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => router.push(`/review/${att.id}`)}
-                    className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
-                  >
-                    ورود به پنل داوری
-                  </button>
+                  {isReviewer ? (
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/review/${att.id}`)}
+                      className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition cursor-pointer"
+                    >
+                      ورود به پنل داوری
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled={!isEvaluated}
+                      onClick={() => router.push(`/attempts/${att.id}`)}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                        isEvaluated
+                          ? 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer'
+                          : 'bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed'
+                      }`}
+                    >
+                      <Eye className="w-4 h-4" />
+                      <span>{isEvaluated ? 'مشاهده جزئیات' : 'در انتظار ثبت نتیجه'}</span>
+                    </button>
+                  )}
                 </div>
               );
             })}

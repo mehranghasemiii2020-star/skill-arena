@@ -8,9 +8,11 @@ import {
   Award,
   CheckCircle2,
   Clock,
+  EyeOff,
   FileText,
   Link2,
   Play,
+  Save,
   Send,
 } from 'lucide-react';
 import { LogoutButton } from '@/components/LogoutButton';
@@ -80,6 +82,35 @@ interface IntegrityStats {
   maxPastedChars: number;
 }
 
+interface SavedDraftPayload {
+  submissionNotes: string;
+  submissionUrl: string;
+  portfolioNote: string;
+  savedAt: string;
+}
+
+function getDraftStorageKey(attemptId: string) {
+  return `challenge_draft_${attemptId}`;
+}
+
+function formatRemainingCountdown(expiresAtIso: string | null | undefined, nowMs: number) {
+  if (!expiresAtIso) return { text: '--:--', remainingSec: null };
+  const targetMs = new Date(expiresAtIso).getTime();
+  if (Number.isNaN(targetMs)) return { text: '--:--', remainingSec: null };
+
+  const diffSec = Math.max(0, Math.floor((targetMs - nowMs) / 1000));
+  const hours = Math.floor(diffSec / 3600);
+  const mins = Math.floor((diffSec % 3600) / 60);
+  const secs = diffSec % 60;
+
+  const mm = String(mins).padStart(2, '0');
+  const ss = String(secs).padStart(2, '0');
+  if (hours > 0) {
+    return { text: `${String(hours).padStart(2, '0')}:${mm}:${ss}`, remainingSec: diffSec };
+  }
+  return { text: `${mm}:${ss}`, remainingSec: diffSec };
+}
+
 function ChallengeDetailContent() {
   const supabase = useMemo(() => createClient(), []);
   const params = useParams<{ id: string }>();
@@ -99,6 +130,9 @@ function ChallengeDetailContent() {
   const [portfolioLink, setPortfolioLink] = useState('');
   const [portfolioNote, setPortfolioNote] = useState('');
 
+  const [lastSavedAt, setLastSavedAt] = useState<string | null>(null);
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+
   const [integrityStats, setIntegrityStats] = useState<IntegrityStats>({
     tabSwitchCount: 0,
     totalAwaySeconds: 0,
@@ -116,6 +150,55 @@ function ChallengeDetailContent() {
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
 
   const isTrackingEnabled = Boolean(attempt && attempt.status === 'in_progress');
+
+  const countdown = useMemo(
+    () => formatRemainingCountdown(attempt?.expires_at, nowMs),
+    [attempt?.expires_at, nowMs]
+  );
+
+  const isExpired =
+    Boolean(attempt && attempt.status === 'in_progress') &&
+    countdown.remainingSec !== null &&
+    countdown.remainingSec <= 0;
+
+  useEffect(() => {
+    if (!isTrackingEnabled) return;
+    setNowMs(Date.now());
+    const timer = window.setInterval(() => {
+      setNowMs(Date.now());
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [isTrackingEnabled]);
+
+  // ذخیره خودکار پیش‌نویس در localStorage هنگام تایپ
+  useEffect(() => {
+    if (!attempt || attempt.status !== 'in_progress') return;
+
+    const timeoutId = window.setTimeout(() => {
+      try {
+        const nowTime = new Date().toLocaleTimeString('fa-IR', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+        });
+        const payload: SavedDraftPayload = {
+          submissionNotes,
+          submissionUrl,
+          portfolioNote,
+          savedAt: nowTime,
+        };
+        window.localStorage.setItem(
+          getDraftStorageKey(attempt.id),
+          JSON.stringify(payload)
+        );
+        setLastSavedAt(nowTime);
+      } catch {
+        // در صورت محدودیت فضای مرورگر خطا را نادیده می‌گیریم
+      }
+    }, 500);
+
+    return () => window.clearTimeout(timeoutId);
+  }, [attempt, portfolioNote, submissionNotes, submissionUrl]);
 
   const markAwayStart = useCallback(() => {
     if (!isTrackingEnabled) return;
@@ -177,9 +260,23 @@ function ChallengeDetailContent() {
     };
   }, [isTrackingEnabled, markAwayEnd, markAwayStart]);
 
-  const handlePasteCapture = useCallback(
+  const blockQuestionCopy = useCallback(
+    (e: React.ClipboardEvent<HTMLDivElement> | React.MouseEvent<HTMLDivElement>) => {
+      if (!isTrackingEnabled) return;
+      e.preventDefault();
+      setFeedback({
+        type: 'err',
+        text: 'کپی کردن متن صورت‌سؤال در حین انجام چالش مجاز نیست.',
+      });
+    },
+    [isTrackingEnabled]
+  );
+
+  const handlePasteBlocked = useCallback(
     (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
       if (!isTrackingEnabled) return;
+      e.preventDefault();
+
       const pastedText = e.clipboardData?.getData('text') ?? '';
       const len = pastedText.length;
 
@@ -188,6 +285,11 @@ function ChallengeDetailContent() {
         pasteEventsCount: prev.pasteEventsCount + 1,
         maxPastedChars: Math.max(prev.maxPastedChars, len),
       }));
+
+      setFeedback({
+        type: 'err',
+        text: 'امکان Paste کردن در باکس پاسخ بسته شده است؛ لطفاً پاسخ خود را تایپ کنید.',
+      });
     },
     [isTrackingEnabled]
   );
@@ -266,15 +368,47 @@ function ChallengeDetailContent() {
       setAttempt(latestAttempt);
 
       if (latestAttempt) {
-        setSubmissionNotes(latestAttempt.submission_notes || '');
-        setSubmissionUrl(latestAttempt.submission_url || '');
+        let initialNotes = latestAttempt.submission_notes || '';
+        let initialUrl = latestAttempt.submission_url || '';
+        let initialPortfolioNote = latestAttempt.portfolio_note || '';
+        let restoredSavedAt: string | null = null;
+
+        if (latestAttempt.status === 'in_progress') {
+          try {
+            const rawDraft = window.localStorage.getItem(
+              getDraftStorageKey(latestAttempt.id)
+            );
+            if (rawDraft) {
+              const parsedDraft = JSON.parse(rawDraft) as Partial<SavedDraftPayload>;
+              if (typeof parsedDraft.submissionNotes === 'string' && parsedDraft.submissionNotes) {
+                initialNotes = parsedDraft.submissionNotes;
+              }
+              if (typeof parsedDraft.submissionUrl === 'string' && parsedDraft.submissionUrl) {
+                initialUrl = parsedDraft.submissionUrl;
+              }
+              if (typeof parsedDraft.portfolioNote === 'string' && parsedDraft.portfolioNote) {
+                initialPortfolioNote = parsedDraft.portfolioNote;
+              }
+              if (typeof parsedDraft.savedAt === 'string') {
+                restoredSavedAt = parsedDraft.savedAt;
+              }
+            }
+          } catch {
+            // نادیده گرفتن خطای خواندن پیش‌نویس
+          }
+        }
+
+        setSubmissionNotes(initialNotes);
+        setSubmissionUrl(initialUrl);
+        setPortfolioNote(initialPortfolioNote);
+        setLastSavedAt(restoredSavedAt);
+
         setPortfolioFiles(
           Array.isArray(latestAttempt.portfolio_files)
             ? latestAttempt.portfolio_files
             : []
         );
         setPortfolioLink(latestAttempt.portfolio_link || '');
-        setPortfolioNote(latestAttempt.portfolio_note || '');
         awaySinceRef.current = null;
         setIntegrityStats({
           tabSwitchCount: Number(latestAttempt.tab_switch_count) || 0,
@@ -382,9 +516,12 @@ function ChallengeDetailContent() {
         );
       }
 
+      setSubmissionNotes('');
+      setSubmissionUrl('');
       setPortfolioFiles([]);
       setPortfolioLink('');
       setPortfolioNote('');
+      setLastSavedAt(null);
       awaySinceRef.current = null;
       setIntegrityStats({
         tabSwitchCount: 0,
@@ -392,6 +529,7 @@ function ChallengeDetailContent() {
         pasteEventsCount: 0,
         maxPastedChars: 0,
       });
+      setNowMs(Date.now());
       setAttempt(createdAttempt as AttemptItem);
       setFeedback({
         type: 'ok',
@@ -408,6 +546,14 @@ function ChallengeDetailContent() {
   const handleSubmitAttempt = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!attempt || !userId) return;
+
+    if (isExpired) {
+      setFeedback({
+        type: 'err',
+        text: 'مهلت زمانی این چالش به پایان رسیده و امکان ارسال پاسخ وجود ندارد.',
+      });
+      return;
+    }
 
     if (!submissionNotes.trim()) {
       setFeedback({ type: 'err', text: 'لطفاً متن گزارش یا راه‌حل خود را وارد کنید.' });
@@ -465,6 +611,12 @@ function ChallengeDetailContent() {
       return;
     }
 
+    try {
+      window.localStorage.removeItem(getDraftStorageKey(attempt.id));
+    } catch {
+      // نادیده گرفتن خطا
+    }
+    setLastSavedAt(null);
     setAttempt(updated as AttemptItem);
     setFeedback({
       type: 'ok',
@@ -489,6 +641,8 @@ function ChallengeDetailContent() {
   }
 
   const maxTotalScore = criteria.reduce((sum, c) => sum + (Number(c.max_score) || 0), 0);
+  const isUrgentTime =
+    countdown.remainingSec !== null && countdown.remainingSec > 0 && countdown.remainingSec <= 300;
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
@@ -526,7 +680,14 @@ function ChallengeDetailContent() {
 
         <h1 className="text-2xl font-bold text-slate-900">{scenario.title}</h1>
 
-        <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 whitespace-pre-line text-sm leading-7 text-slate-700">
+        <div
+          onCopy={blockQuestionCopy}
+          onCut={blockQuestionCopy}
+          onContextMenu={blockQuestionCopy}
+          className={`bg-slate-50 rounded-xl p-4 border border-slate-200 whitespace-pre-line text-sm leading-7 text-slate-700 ${
+            isTrackingEnabled ? 'select-none' : ''
+          }`}
+        >
           {scenario.problem_statement || 'شرح مسئله ثبت نشده است.'}
         </div>
 
@@ -581,25 +742,63 @@ function ChallengeDetailContent() {
           onSubmit={handleSubmitAttempt}
           className="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm space-y-4"
         >
-          <div className="flex items-center justify-between">
+          <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-bold text-slate-900">ارسال گزارش و راه‌حل</h2>
-            <span className="text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
-              در حال انجام
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span
+                className={`inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${
+                  isExpired
+                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                    : isUrgentTime
+                    ? 'bg-amber-100 text-amber-900 border-amber-300'
+                    : 'bg-indigo-50 text-indigo-700 border-indigo-200'
+                }`}
+              >
+                <Clock className="w-3.5 h-3.5" />
+                <span>
+                  {isExpired ? 'مهلت تمام شد' : `زمان باقی‌مانده: ${countdown.text}`}
+                </span>
+              </span>
+
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+                <EyeOff className="w-3.5 h-3.5" />
+                <span>
+                  خروج از تب: {integrityStats.tabSwitchCount} بار ({integrityStats.totalAwaySeconds} ثانیه)
+                </span>
+              </span>
+              <span className="text-xs font-semibold px-3 py-1 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                در حال انجام
+              </span>
+            </div>
           </div>
 
+          {isExpired && (
+            <div className="p-3.5 rounded-xl bg-rose-50 text-rose-800 border border-rose-200 text-xs font-semibold">
+              مهلت زمانی این چالش به پایان رسیده است.
+            </div>
+          )}
+
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">
-              شرح راه‌حل، تحلیل و مراحل انجام کار *
-            </label>
+            <div className="flex items-center justify-between gap-2 mb-1">
+              <label className="block text-sm font-medium text-slate-700">
+                شرح راه‌حل، تحلیل و مراحل انجام کار *
+              </label>
+              {lastSavedAt && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700">
+                  <Save className="w-3 h-3" />
+                  <span>پیش‌نویس ذخیره شد ({lastSavedAt})</span>
+                </span>
+              )}
+            </div>
             <textarea
               rows={6}
               required
+              disabled={isExpired}
               value={submissionNotes}
-              onPaste={handlePasteCapture}
+              onPaste={handlePasteBlocked}
               onChange={(e) => setSubmissionNotes(e.target.value)}
-              placeholder="گزارش نهایی، تصمیم‌ها و خروجی کار خود را بنویسید..."
-              className="w-full p-3.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="گزارش نهایی، تصمیم‌ها و خروجی کار خود را بنویسید (امکان Paste غیرفعال است)..."
+              className="w-full p-3.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-50"
             />
           </div>
 
@@ -609,10 +808,11 @@ function ChallengeDetailContent() {
             </label>
             <input
               type="url"
+              disabled={isExpired}
               value={submissionUrl}
               onChange={(e) => setSubmissionUrl(e.target.value)}
               placeholder="https://github.com/..."
-              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-50"
             />
           </div>
 
@@ -634,7 +834,7 @@ function ChallengeDetailContent() {
 
           <button
             type="submit"
-            disabled={submitting}
+            disabled={submitting || isExpired}
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition disabled:opacity-50 cursor-pointer"
           >
             <Send className="w-4 h-4" />
