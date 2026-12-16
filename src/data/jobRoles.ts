@@ -33,7 +33,7 @@ export const JOB_ROLES: JobRoleOption[] = [
   {
     value: 'data-analyst',
     label: 'تحلیل‌گر داده (Data Analyst)',
-    defaultCategory: 'داده و هوش تجاری',
+    defaultCategory: 'تحلیل داده',
     suggestPortfolio: false,
   },
   {
