@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useMemo, useState } from 'react';
 import { createClient } from '@/lib/supabase';
 import { useRouter } from 'next/navigation';
@@ -12,6 +13,9 @@ import {
   ListChecks,
   Briefcase,
   AlertTriangle,
+  Share2,
+  Check,
+  Compass,
 } from 'lucide-react';
 import { useUserRole } from '@/hooks/useUserRole';
 import { useOrganizationQuota } from '@/hooks/useOrganizationQuota';
@@ -33,6 +37,13 @@ interface DbJobCategoryRow {
   suggest_portfolio: boolean | null;
   is_active: boolean;
   sort_order: number;
+}
+
+interface CreatedScenarioInfo {
+  id: string;
+  title: string;
+  roleLabel: string;
+  categoryLabel: string;
 }
 
 export default function NewChallengePage() {
@@ -71,6 +82,8 @@ export default function NewChallengePage() {
 
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [createdInfo, setCreatedInfo] = useState<CreatedScenarioInfo | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     if (!roleLoading && !isReviewer) {
@@ -179,6 +192,18 @@ export default function NewChallengePage() {
     );
   };
 
+  const handleCopyShareLink = async (id: string) => {
+    if (typeof window === 'undefined') return;
+    const shareUrl = `${window.location.origin}/challenges/${id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // نادیده گرفتن خطای کلیپ‌بورد
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!isReviewer) return;
@@ -227,7 +252,6 @@ export default function NewChallengePage() {
     setSaving(true);
 
     try {
-      // بررسی تازه سهمیه دقیقاً قبل از ثبت چالش در دیتابیس
       if (organizationId) {
         const [{ data: freshOrg }, { data: freshUsage }] = await Promise.all([
           supabase
@@ -251,12 +275,14 @@ export default function NewChallengePage() {
         }
       }
 
+      const trimmedCategory = category.trim() || 'عمومی';
+
       const { data: createdScenario, error: scenarioErr } = await supabase
         .from('scenarios')
         .insert({
           title: trimmedTitle,
           target_role: finalTargetRole || null,
-          category: category.trim() || 'عمومی',
+          category: trimmedCategory,
           difficulty: difficulty.trim() || 'متوسط',
           duration_minutes: Number(durationMinutes) || 60,
           dataset_url: datasetUrl.trim() || null,
@@ -291,8 +317,15 @@ export default function NewChallengePage() {
         await quota.refreshQuota();
       }
 
-      router.replace(`/challenges/${createdScenario.id}`);
       router.refresh();
+      setCopiedLink(false);
+      setCreatedInfo({
+        id: String(createdScenario.id),
+        title: trimmedTitle,
+        roleLabel: finalTargetRole || trimmedCategory,
+        categoryLabel: trimmedCategory,
+      });
+      setSaving(false);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'خطای نامشخص در ذخیره چالش';
       setErrorMsg(msg);
@@ -317,14 +350,24 @@ export default function NewChallengePage() {
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <button
-          type="button"
-          onClick={() => router.push('/challenges')}
-          className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 cursor-pointer"
-        >
-          <ArrowRight className="w-4 h-4" />
-          <span>بازگشت به لیست چالش‌ها</span>
-        </button>
+        <div className="flex items-center gap-4">
+          <button
+            type="button"
+            onClick={() => router.push('/challenges')}
+            className="flex items-center gap-2 text-sm text-slate-600 hover:text-slate-900 cursor-pointer"
+          >
+            <ArrowRight className="w-4 h-4" />
+            <span>بازگشت به لیست چالش‌ها</span>
+          </button>
+
+          <Link
+            href="/explore"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-700"
+          >
+            <Compass className="w-4 h-4" />
+            <span>اکسپلور</span>
+          </Link>
+        </div>
 
         <LogoutButton />
       </div>
@@ -351,6 +394,66 @@ export default function NewChallengePage() {
             </p>
           </div>
         </div>
+      )}
+
+      {createdInfo && (
+        <section className="bg-emerald-50/80 rounded-2xl p-6 border border-emerald-200 space-y-4">
+          <div className="flex items-start gap-3">
+            <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0 mt-0.5" />
+            <div className="space-y-1">
+              <h2 className="text-lg font-bold text-emerald-950">
+                چالش «{createdInfo.title}» با موفقیت منتشر شد
+              </h2>
+              <p className="text-xs sm:text-sm text-emerald-800">
+                شغل/رشته: <strong>{createdInfo.roleLabel}</strong> ({createdInfo.categoryLabel}) — لینک زیر را می‌توانید برای کارجویان ارسال کنید یا چالش را در اکسپلور ببینید.
+              </p>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl p-3.5 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span className="text-xs sm:text-sm font-mono text-slate-700 break-all" dir="ltr">
+              {typeof window !== 'undefined'
+                ? `${window.location.origin}/challenges/${createdInfo.id}`
+                : `/challenges/${createdInfo.id}`}
+            </span>
+
+            <button
+              type="button"
+              onClick={() => handleCopyShareLink(createdInfo.id)}
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shrink-0 cursor-pointer"
+            >
+              {copiedLink ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  <span>کپی شد</span>
+                </>
+              ) : (
+                <>
+                  <Share2 className="w-4 h-4" />
+                  <span>کپی لینک اشتراک‌گذاری</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              onClick={() => router.push(`/challenges/${createdInfo.id}`)}
+              className="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition cursor-pointer"
+            >
+              مشاهده صفحه چالش
+            </button>
+
+            <Link
+              href="/explore"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white hover:bg-slate-100 text-slate-800 border border-slate-200 transition"
+            >
+              <Compass className="w-4 h-4 text-indigo-600" />
+              <span>مشاهده در اکسپلور</span>
+            </Link>
+          </div>
+        </section>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
